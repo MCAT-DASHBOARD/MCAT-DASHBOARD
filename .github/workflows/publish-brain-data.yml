@@ -14,6 +14,11 @@ on:
     types:
       - completed
   workflow_dispatch:                   # allows manual trigger from Actions tab
+    inputs:
+      test_alert:
+        description: 'Send a test alert'
+        type: boolean
+        default: false
 
 permissions:
   contents: write                      # required to commit brain_data.json back to repo
@@ -81,8 +86,12 @@ jobs:
       - name: Inject published_at and write brain_data.json
         run: |
           python3 - <<'PYEOF'
-          import json
+          import json, os, shutil
           from datetime import datetime, timezone
+
+          # Keep the last published file: the alert step compares the two.
+          if os.path.exists('brain_data.json'):
+              shutil.copy('brain_data.json', 'brain_data_prev.json')
 
           with open('kv_raw.json', 'r') as f:
               data = json.load(f)
@@ -115,55 +124,115 @@ jobs:
             echo "✅ brain_data.json committed and pushed. GitHub Pages will serve the updated file within ~1 minute."
           fi
 
-      # ── 5. MCAT alerting — open a GitHub Issue on signal events (Fix I) ────
-      # GitHub natively emails the repo owner on new issues = free alerting.
-      # continue-on-error: a failed alert must never block publishing.
+      # ── 5. MCAT alerting — open a GitHub Issue for each new signal event ───
+      # Compares this file with the last published one and announces what is new.
+      # GitHub emails the owner because the issue mentions and is assigned to them.
+      # Runs after publishing. If the alert cannot be opened, this run fails on
+      # purpose: GitHub then emails about the failed run. The data stays published.
       - name: Create alert issue on signal events
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TEST_ALERT: ${{ inputs.test_alert }}
         run: |
           python3 - <<'PYEOF'
-          import json, os, urllib.request
-          from datetime import datetime, timezone
+          import json, os, sys, time, urllib.request
+          from datetime import date, datetime, timedelta, timezone
+          from zoneinfo import ZoneInfo
 
-          today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
-          data = json.load(open('brain_data.json'))
-          states = data.get('asset_states', {}) or {}
+          # What changed between the last published file and this one. Each change is announced once.
+          new = json.load(open('brain_data.json'))
+          try:
+              old = json.load(open('brain_data_prev.json'))
+          except Exception as e:
+              print(f'❌ No earlier file to compare with ({e}). No alert can be made for this run.')
+              sys.exit(1)
 
-          lines = []
-          for sym, s in states.items():
-              for ev in (s.get('event_log') or []):
-                  if ev.get('date') == today:
-                      lines.append(f"- **{sym} {ev.get('type')}** — `{json.dumps(ev)}`")
-              cd = s.get('cluster_days') or 0
-              if cd >= 1:
-                  lines.append(f"- **{sym} PRE-SIGNAL: cluster_days={cd}** (both percentiles <12 — canonical signal fires at 2)")
+          def money(p):
+              if not isinstance(p, (int, float)): return 'price unknown'
+              return f'${p:,.0f}' if p >= 1000 else f'${p:,.2f}' if p >= 1 else '$' + f'{p:.4g}'
+          def pct(x):
+              return f'{x:+.1f}%'.replace('-', '−') if isinstance(x, (int, float)) else 'change unknown'
+          def day(s):
+              try: d = date.fromisoformat(s)
+              except (TypeError, ValueError): return 'an unknown date'
+              return f'{d:%B} {d.day}'
+          def readings(e, a='dpo20_pct', b='dpo40_pct'):
+              return f'20-day reading {e.get(a)}, 40-day reading {e.get(b)}'
 
-          if not lines:
-              print('No alert conditions today — skipping issue.')
-              raise SystemExit(0)
+          CLOSED = {'STOPPED_OUT': 'stopped out', 'TAKE_PROFITS': 'cooled after overheating',
+                    'STALE': '120-day limit', 'CYCLE_END': 'cycle ended'}
+          last = date.fromisoformat(str(old.get('published_at') or old.get('last_updated'))[:10])
+          today = date.fromisoformat(str(new.get('published_at') or new.get('last_updated'))[:10])
+          before, after = old.get('asset_states') or {}, new.get('asset_states') or {}
+          news = []   # (order, short text for the title, full line)
+          for sym, s in after.items():
+              p = before.get(sym) or {}
+              seen = {json.dumps(e, sort_keys=True) for e in p.get('event_log') or []}
+              fired = False
+              for e in s.get('event_log') or []:
+                  kind = e.get('type')
+                  if json.dumps(e, sort_keys=True) in seen: continue
+                  if kind == 'ENTRY':
+                      # An entry carries the date of its first low day, which can be days ago. It is new
+                      # when it is this coin's latest signal and the earlier file did not know that signal.
+                      # Older than 45 days: restored from a backup, not new.
+                      if e.get('date') != s.get('signal_date') or p.get('signal_date') == e.get('date') or date.fromisoformat(e['date']) < last - timedelta(days=45): continue
+                      fired, px = True, e.get('price')
+                      stop = f" Its stop level is {money(px * 0.8)} (20% lower), checked at each refresh." if isinstance(px, (int, float)) else ''
+                      news.append((1, f'{sym} signal opened at {money(px)}', f"**{sym}: signal opened** at {money(px)}. {readings(e)}, low since {day(e.get('date'))}.{stop}"))
+                      continue
+                  try: recent = date.fromisoformat(e.get('date')) >= last - timedelta(days=1)
+                  except (TypeError, ValueError): recent = False
+                  if not recent: continue
+                  if kind == 'EXIT':
+                      why = CLOSED.get(e.get('exit_kind'), str(e.get('exit_kind')))
+                      news.append((2, f"{sym} {why if why == 'stopped out' else 'signal closed'} at {money(e.get('price'))}, {pct(e.get('pct_vs_entry'))}", f"**{sym}: signal closed, {why}**, at {money(e.get('price'))}. That is {pct(e.get('pct_vs_entry'))} against the entry at {money(e.get('entry_price'))}, after {e.get('days_since_entry')} days."))
+                  elif kind == 'OH_TRANSITION':
+                      gain = f", {pct((e['price'] / s['entry_price'] - 1) * 100)} against the entry" if s.get('signal_active') and s.get('entry_price') and e.get('price') else ''
+                      pos = f"Signal open{gain}." if s.get('signal_active') else 'No signal is open.'
+                      news.append((3, f'{sym} overheated', f"**{sym}: overheated** at {money(e.get('price'))}. {readings(e)} (one or both above 90). {pos}"))
+                  elif kind == 'OH_EPISODE_END':
+                      news.append((4, f'{sym} cooled after overheating', f"**{sym}: cooled after overheating**, at {money(e.get('price'))}. {readings(e, 'end_dpo20', 'end_dpo40')} (both below 60). Overheated since {day(e.get('start_date'))}."))
+              # First low day of a coin that could open a signal: no open signal, not blocked, no signal in the last 30 days
+              # (29 today is 30 tomorrow).
+              try: resting = (today - date.fromisoformat(s.get('signal_date'))).days < 29
+              except (TypeError, ValueError): resting = False
+              if (s.get('cluster_days') or 0) >= 1 and not (p.get('cluster_days') or 0) and not fired and not s.get('signal_active') and not resting and s.get('re_entry_state', 'ELIGIBLE') == 'ELIGIBLE':
+                  news.append((5, f'{sym} low, day 1 of 2', f"**{sym}: both readings below 12, first day.** {readings(s)}. A signal opens if both are still low on the next day (UTC)."))
 
-          title = f"MCAT Alert — {today}"
-          repo = os.environ['GITHUB_REPOSITORY']
-          token = os.environ['GH_TOKEN']
+          repo, owner = os.environ['GITHUB_REPOSITORY'], os.environ['GITHUB_REPOSITORY_OWNER']
+          if os.environ.get('TEST_ALERT') == 'true':
+              openers = [f"{k} since {day(v.get('signal_date'))}, entry {money(v.get('entry_price'))}" for k, v in after.items() if v.get('signal_active')]
+              news.append((0, 'test, alerts are working', '**This is a test.** Open signals now: ' + ('; '.join(openers) or 'none') + '.'))
+          if not news:
+              print('Nothing changed since the last published file. No alert.')
+              sys.exit(0)
 
-          req = urllib.request.Request(
-              f"https://api.github.com/repos/{repo}/issues?state=open&per_page=50",
-              headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json'})
-          existing = json.load(urllib.request.urlopen(req))
-          if any(i.get('title') == title for i in existing):
-              print('Alert issue for today already exists — skipping.')
-              raise SystemExit(0)
+          news.sort(key=lambda n: n[0])
+          title = 'MCAT: ' + '; '.join(n[1] for n in news[:3]) + (f'; and {len(news) - 3} more' if len(news) > 3 else '')
+          when = datetime.fromisoformat(str(new['published_at']).replace('Z', '+00:00')).astimezone(ZoneInfo('America/Chicago'))
+          mark = f"<!-- mcat-alert {new['published_at']} -->"
+          macro = new.get('mqs') or {}
+          notes = [f"Macro tier: {macro.get('tier')}, {macro.get('rule')}."] if macro.get('tier') and macro.get('rule') else []
+          if any(n[0] == 1 for n in news):
+              notes.append('The dashboard shows a new signal as MONITOR while the coin is above its own 200-day average, or under macro Rule 10.')
+          hour = f"{when.hour % 12 or 12}:{when:%M} {'AM' if when.hour < 12 else 'PM'}"
+          body = '\n'.join([f'@{owner}', ''] + ['- ' + n[2] for n in news] + [''] + notes + [f'Published {when:%B} {when.day}, {when.year}, {hour} Central. This is what the system recorded, not advice.', 'https://mcat-dashboard.github.io/MCAT-DASHBOARD/', mark])
+          print(title); print(body)
 
-          body = ("Automated MCAT alert (Fix I).\n\n" + "\n".join(lines) +
-                  "\n\nDashboard: https://mcat-dashboard.github.io/MCAT-DASHBOARD/\n"
-                  f"Data: published_at {data.get('published_at')}")
-          payload = json.dumps({'title': title, 'body': body}).encode()
-          req = urllib.request.Request(
-              f"https://api.github.com/repos/{repo}/issues", data=payload, method='POST',
-              headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json',
-                       'Content-Type': 'application/json'})
-          resp = json.load(urllib.request.urlopen(req))
-          print(f"✅ Alert issue created: {resp.get('html_url')}")
+          api = f"{os.environ.get('GITHUB_API_URL', 'https://api.github.com')}/repos/{repo}/issues"
+          head = {'Authorization': f"Bearer {os.environ['GH_TOKEN']}", 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}
+          def call(url, data=None):
+              r = urllib.request.Request(url, data=json.dumps(data).encode() if data else None, headers=head, method='POST' if data else 'GET')
+              return json.load(urllib.request.urlopen(r, timeout=30))
+          for attempt in range(1, 4):
+              try:
+                  if attempt > 1 and any(mark in (i.get('body') or '') for i in call(api + '?state=all&per_page=10')):
+                      print('✅ The alert had been opened by the earlier try.'); sys.exit(0)
+                  print('✅ Alert opened:', call(api, {'title': title, 'body': body, 'assignees': [owner]}).get('html_url')); sys.exit(0)
+              except Exception as e:
+                  print(f'⚠️ Alert not opened (try {attempt} of 3): {e}')
+                  time.sleep(20 if attempt < 3 else 0)
+          print(f'::error::This alert could not be opened and will not be sent again. {title}')   # shown on the page of the failed run
+          sys.exit(1)   # marks this run as failed, so that GitHub emails about it
           PYEOF
