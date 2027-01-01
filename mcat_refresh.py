@@ -81,6 +81,9 @@ FRED_BASE = "https://api.stlouisfed.org/fred/series/observations"
 # KV key names
 KV_KEY_LIVE = "mcat_live_data"
 KV_KEY_STATES = "mcat_asset_states"
+# Daily Total3 history, US$ billions, one value per UTC day. Kept in KV only.
+# CoinGecko's terms allow personal use, not republishing: never copy it into an output or a log.
+KV_KEY_TOTAL3 = "mcat_total3_daily"
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -347,17 +350,137 @@ def fetch_crypto_prices():
 #  Every fetch is graceful-fail and can never halt the pipeline.
 # ═══════════════════════════════════════════════════════════════
 
-def fetch_btc_dominance():
-    """BTC market-cap dominance via CoinGecko /global (free, no key)."""
+def fetch_global_market():
+    """BTC dominance and Total3 (all crypto minus BTC and ETH, US$ billions)
+    from one CoinGecko /global call. Either value is None if it cannot be read."""
+    out = {"btc_dominance": None, "total3": None}
     try:
         r = requests.get(f"{CG_BASE}/global", headers=CG_HEADERS, timeout=30)
         r.raise_for_status()
-        pct = r.json()["data"]["market_cap_percentage"]["btc"]
+        data = r.json()["data"]
+        share = data["market_cap_percentage"]
+        pct = share["btc"]
         print(f"    BTC dominance = {pct:.1f}%")
-        return round(float(pct), 1)
+        out["btc_dominance"] = round(float(pct), 1)
+        total = float(data["total_market_cap"]["usd"])
+        t3 = total * (1 - (float(share["btc"]) + float(share["eth"])) / 100) / 1e9
+        if 0 < t3 < float("inf"):
+            out["total3"] = t3
+            print(f"    Total3 = ${t3:,.0f}B")
     except Exception as e:
-        print(f"    ⚠️ Dominance fetch failed: {e}")
+        print(f"    ⚠️ Global market fetch failed: {e}")
+    return out
+
+
+# ── ALTCOIN MARKET (Total3) — background panel, January 2027 ──
+# Display only. It never reaches tiers, signals, confidence, sizing or exits:
+# a low reading has not led to better returns (RF-048).
+TOTAL3_KEEP_DAYS = 400      # history kept in KV
+TOTAL3_MAX_GAP_DAYS = 10    # a gap this short is filled with a straight line; a longer one blanks the number
+
+
+def total3_believable(live, last, gap_days):
+    """Is this move possible? Wider than every real move since 2018 for gaps up to
+    10 days (1 day: 0.64x to 1.21x; 10 days: 0.54x to 1.68x)."""
+    lo, hi = (0.6, 1.4) if gap_days <= 1 else (0.5, 1.8) if gap_days <= 10 else (0.4, 2.5)
+    return lo < live / last < hi
+
+
+def total3_confirmed(live, pending, now):
+    """An unlikely value is accepted only when a later run, 3 hours to 4 days on, agrees within 10%.
+    compute_total3 never holds a value beyond 0.3x to 3x, so nothing wilder can be confirmed."""
+    if not pending:
+        return False
+    age = now - datetime.fromisoformat(pending["at"])
+    return timedelta(hours=3) <= age <= timedelta(days=4) and 0.9 < live / pending["v"] < 1.1
+
+
+def total3_window(daily, today, days):
+    """The last `days` daily values ending today, oldest first. None when the
+    history is too short or has a gap longer than TOTAL3_MAX_GAP_DAYS."""
+    start = today - timedelta(days=days - 1)
+    known = sorted(d for d in daily if d <= today)
+    before = [d for d in known if d <= start]
+    if not before or known[-1] != today:
         return None
+    known = [before[-1]] + [d for d in known if d > start]
+    for a, b in zip(known, known[1:]):
+        if (b - a).days - 1 > TOTAL3_MAX_GAP_DAYS:
+            return None
+    xs = [(d - start).days for d in known]
+    return [float(v) for v in np.interp(range(days), xs, [daily[d] for d in known])]
+
+
+def compute_total3(live, stored, now):
+    """Pure function, no network. live = Total3 now (US$ billions) or None;
+    stored = the KV value or None. Returns (results to publish, KV value to write or None)."""
+    out = {"status": "ok", "as_of": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "size_b": None,
+           "chg_30d_pct": None, "vs_200d_pct": None, "from_1y_high_pct": None,
+           "cycle_20": None, "cycle_40": None}
+    if live is None:
+        out["status"] = "no_live"
+        return out, None
+    today = now.date()
+    daily = {}
+    for k, v in ((stored or {}).get("daily") or {}).items():
+        d = date.fromisoformat(k)
+        if d <= today and v and float(v) > 0:
+            daily[d] = float(v)
+    if not daily:
+        # A failed read and a missing key look the same. Never start a new history here: that would erase the old one.
+        # The size is not shown either: with no history there is nothing to check it against.
+        out["status"] = "no_history"
+        return out, None
+    last = max(daily)
+    pending = stored.get("pending")
+    believable = total3_believable(live, daily[last], (today - last).days)
+    confirmed = not believable and total3_confirmed(live, pending, now)
+    if not believable and not confirmed:
+        out["status"] = "checking"     # not shown, not added to the history; a later run settles it
+        if not 0.3 < live / daily[last] < 3:
+            return out, None           # too far off to be accepted without a person looking
+        if pending and 0.9 < live / pending["v"] < 1.1 and now - datetime.fromisoformat(pending["at"]) < timedelta(hours=3):
+            return out, None           # same odd value again within 3 hours: keep the first time stamp
+        return out, {**stored, "pending": {"at": now.isoformat(), "v": round(live, 3)}}
+    write = None
+    if today not in daily or pending:  # the first reading of each UTC day is kept
+        if confirmed or today not in daily:
+            daily[today] = live
+        cutoff = today - timedelta(days=TOTAL3_KEEP_DAYS)
+        write = {k: v for k, v in stored.items() if k != "pending"}
+        write["daily"] = {d.isoformat(): round(daily[d], 3) for d in sorted(daily) if d > cutoff}
+    out["size_b"] = round(live, 1)
+
+    w = total3_window(daily, today, 31)
+    if w:
+        out["chg_30d_pct"] = round((live / w[0] - 1) * 100, 1)
+    w = total3_window(daily, today, 200)
+    if w:
+        out["vs_200d_pct"] = round((live / (sum(w[1:] + [live]) / 200) - 1) * 100, 1)
+    w = total3_window(daily, today, 365)
+    if w:
+        out["from_1y_high_pct"] = round((live / max(w + [live]) - 1) * 100, 1)
+    w = total3_window(daily, today, 250)
+    if w:
+        # Same series the coins use: 250 daily values, then the price now.
+        for period, key in ((20, "cycle_20"), (40, "cycle_40")):
+            pct = calc_dpo_percentile_series(calc_raw_dpo_array(w + [live], period=period))
+            out[key] = _h_clean(pct[-1], 1)   # never NaN: NaN in KV breaks the Worker
+    return out, write
+
+
+def fetch_total3_context(live, local_mode=False):
+    """Read the history from KV, compute the panel numbers, save today's value. Never raises."""
+    try:
+        stored = None if local_mode else read_kv_key(KV_KEY_TOTAL3)
+        out, write = compute_total3(live, stored, datetime.now(timezone.utc))
+        if write is not None:
+            write_kv_key(KV_KEY_TOTAL3, write)
+        print(f"    Total3 panel: {out['status']}")
+        return out
+    except Exception as e:
+        print(f"    ⚠️ Total3 panel failed: {e}")
+        return {"status": "error"}
 
 
 def fetch_ath_context():
@@ -523,11 +646,13 @@ def fetch_onchain_descriptors():
     return out
 
 
-def build_descriptors():
+def build_descriptors(local_mode=False):
     """Assemble the Fix K descriptor payload. Never raises."""
     print("  Fetching market-context descriptors (Fix K)...")
     desc = {"fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
-    desc["btc_dominance"] = fetch_btc_dominance()
+    market = fetch_global_market()
+    desc["btc_dominance"] = market["btc_dominance"]
+    desc["total3"] = fetch_total3_context(market["total3"], local_mode)
     time.sleep(3)
     desc["ath"] = fetch_ath_context()
     time.sleep(3)
@@ -1613,7 +1738,7 @@ def run_pipeline(local_mode=False):
     time.sleep(2)  # CoinGecko rate limit
 
     fear_greed = fetch_fear_greed()
-    descriptors = build_descriptors()  # Fix K — informational only
+    descriptors = build_descriptors(local_mode)  # Fix K — informational only
     time.sleep(1)
 
     print("\n[2/5] BTC 200-day data...")

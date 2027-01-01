@@ -140,6 +140,8 @@ header{padding:14px 24px;background:var(--bg2);border-bottom:1px solid var(--bor
   padding:12px 16px;text-align:center;min-width:82px;}
 .reading-label{font-size:11px;font-family:'Space Mono',monospace;color:#00ccdd;letter-spacing:1px;margin-bottom:6px;font-weight:700;}
 .reading-val{font-size:28px;font-weight:800;font-family:'Space Mono',monospace;line-height:1;}
+.reading-val.t3-val{font-size:24px;padding:2px 0 10px;}
+.gate-readings.t3-readings{flex-shrink:1;}
 .reading-trend{font-size:22px;font-weight:700;margin-top:4px;line-height:1;}
 .reading-sub{font-size:9px;font-family:'Space Mono',monospace;margin-top:5px;padding:2px 6px;
   border-radius:3px;display:inline-block;}
@@ -1689,7 +1691,7 @@ header{padding:14px 24px;background:var(--bg2);border-bottom:1px solid var(--bor
           <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
             <div class="guide-row"><span class="gk" style="background:rgba(85,153,255,0.12);color:var(--blue)">Cycle Day</span><span style="font-size:13px;color:#d0d0d8;">How many days since the buy signal fired. The average cycle runs about 100 days. Early in the cycle (days 1–30) is the prime accumulation window. Later in the cycle, focus shifts to monitoring exit conditions.</span></div>
             <div class="guide-row"><span class="gk" style="background:rgba(85,153,255,0.12);color:var(--blue)">Confidence</span><span style="font-size:13px;color:#d0d0d8;">A score from 0 to 4 measuring how many supporting conditions are confirmed. Higher confidence = larger position sizing. The four components are: DPO in buy zone, BTC above 200-day average, S&P 500 above 200-day average, and right translation confirmed.</span></div>
-            <div class="guide-row"><span class="gk" style="background:rgba(85,153,255,0.12);color:var(--blue)">Zone Status</span><span style="font-size:13px;color:#d0d0d8;">Whether the current cycle is in the buy zone, waiting, or overheated. This mirrors the Layer 1 gate reading in compact form.</span></div>
+            <div class="guide-row"><span class="gk" style="background:rgba(85,153,255,0.12);color:var(--blue)">Zone Status</span><span style="font-size:13px;color:#d0d0d8;">Whether the current cycle is in the buy zone, waiting, or overheated.</span></div>
           </div>
           <div style="font-size:12px;color:#b0b0bc;line-height:1.6;margin-top:10px;">
             Technical: Cycle day = calendar days since signal date (Settings). Confidence = sum of 4 binary conditions (M61). Zone = both 1W + 2W DPO below thresholds.
@@ -1699,12 +1701,11 @@ header{padding:14px 24px;background:var(--bg2);border-bottom:1px solid var(--bor
         <div class="guide-grid">
 
           <div class="guide-section">
-            <h4 style="color:var(--amber)">LAYER 1 · THE BIG PICTURE</h4>
-            <div style="font-size:11px;color:#b0b0bc;margin-bottom:10px;line-height:1.6;">This layer tells you whether the overall altcoin market is cheap or expensive. When both weekly indicators drop into the green zone, the buy window opens.</div>
-            <div class="guide-row"><span class="gk" style="background:rgba(0,221,136,0.12);color:var(--green)">✓✓ IN BUY ZONE</span><span>The market is at its cheapest point in the cycle — highest conviction window to buy. Both indicators confirmed below 20.<br><span style="color:#b0b0bc;font-size:10px;font-family:'Space Mono',monospace">Technical: 1W + 2W DPO both &lt;20. July 2024 precedent: +100% altcoin move.</span></span></div>
-            <div class="guide-row"><span class="gk" style="background:rgba(74,222,128,0.12);color:#4ade80">✓ IN BUY ZONE</span><span>Both indicators are below 25 — the buy zone is active. Good window to start building positions. Full confirmation comes when both drop below 20.<br><span style="color:#b0b0bc;font-size:10px;font-family:'Space Mono',monospace">Technical: 1W + 2W DPO both &lt;25 but not yet confirmed &lt;20.</span></span></div>
-            <div class="guide-row"><span class="gk" style="background:rgba(255,170,0,0.12);color:var(--amber)">NOT YET</span><span>Mid-cycle — nothing to do right now. The indicators haven't reached actionable levels yet.<br><span style="color:#b0b0bc;font-size:10px;font-family:'Space Mono',monospace">Technical: DPOs between 30–80. No gate conditions met.</span></span></div>
-            <div class="guide-row"><span class="gk" style="background:rgba(255,80,80,0.12);color:var(--red)">OVERHEATED</span><span>The market is stretched high — definitely not a buying zone. Consider taking profits, especially if both indicators peak near 83–90.<br><span style="color:#b0b0bc;font-size:10px;font-family:'Space Mono',monospace">Technical: 1W or 2W DPO &gt;80. Both peaking simultaneously → EXIT signal.</span></span></div>
+            <h4 style="color:var(--amber)">LAYER 1 · MARKET CONDITIONS (MQS)</h4>
+            <div style="font-size:11px;color:#b0b0bc;margin-bottom:10px;line-height:1.6;">Layer 1 is the Macro Quality Score: GREEN, AMBER or RED. It reads the VIX, Bitcoin and the S&amp;P 500 against their 200-day averages, the yen, and the US money supply. The altcoin market panel is separate background, not a layer.</div>
+            <div class="guide-row"><span class="gk" style="background:rgba(85,153,255,0.12);color:var(--blue)">ALTCOIN MARKET</span><span>All crypto except Bitcoin and Ethereum. Use it when one of your coins moves sharply. If the whole altcoin market moved with it, the cause is probably not that coin. If the coin moved alone, look for its news.<br><span style="color:#b0b0bc;font-size:10px;font-family:'Space Mono',monospace">Technical: Total3 = total crypto market cap − BTC − ETH, from CoinGecko's data feed, saved once a day. CoinGecko's own website shows a size about 7% higher.</span></span></div>
+            <div class="guide-row"><span class="gk" style="background:rgba(255,170,0,0.12);color:var(--amber)">CYCLE</span><span>How the current 20-day and 40-day swings rank in the past 250 days, from 0 (lowest) to 100 (highest). It is not the price level: it can be high while the market is far below its peak. It is not a buy or sell signal. Low readings have not led to better returns (16 cases since 2018).<br><span style="color:#b0b0bc;font-size:10px;font-family:'Space Mono',monospace">Technical: DPO-20 and DPO-40 percentile ranks, same method as the coins. Ref: RF-048.</span></span></div>
+            <div class="guide-row"><span class="gk" style="background:rgba(255,255,255,0.06);color:var(--sub)">NO DATA</span><span>The last reading is more than 48 hours old, or could not be made. Old numbers are never shown as current.</span></div>
           </div>
 
           <div class="guide-section">
@@ -1894,43 +1895,42 @@ header{padding:14px 24px;background:var(--bg2);border-bottom:1px solid var(--bor
   </div>
 </div>
 
-<!-- GATE -->
+<!-- ALTCOIN MARKET (Total3): background only, feeds nothing -->
 <div class="gate" id="gate-panel">
   <div class="gate-top">
-    <div class="gate-led closed" id="gate-led"></div>
-    <div class="gate-eyebrow">LAYER 1 · TOTAL3 MASTER GATE</div>
-    <div class="gate-status-wrap">
-      <div class="gate-status" id="gate-status-text" style="color:var(--amber)">Loading...</div>
-      <div class="gate-tooltip" id="gate-tooltip">
-        <div style="font-size:10px;font-family:'Space Mono',monospace;color:#00ccdd;letter-spacing:2px;margin-bottom:12px;font-weight:700;">GATE STATUS GUIDE</div>
-        <div class="gt-row"><span class="gt-key" style="background:rgba(0,221,136,0.15);color:var(--green)">✓✓ IN BUY ZONE</span><span>The market is at the deepest point in its cycle — this is the highest conviction window to buy.<br><span style="color:#b0b0bc;font-family:Space Mono,monospace;font-size:10px">Technical: Both 1W + 2W DPO below 20.</span></span></div>
-        <div class="gt-row"><span class="gt-key" style="background:rgba(74,222,128,0.12);color:#4ade80">✓ IN BUY ZONE</span><span>The buy zone is active — both indicators are below 25. Good window to start building positions. Waiting for deeper confirmation below 20 for highest conviction.<br><span style="color:#b0b0bc;font-family:Space Mono,monospace;font-size:10px">Technical: Both 1W + 2W below 25 but not yet confirmed below 20.</span></span></div>
-        <div class="gt-row"><span class="gt-key" style="background:rgba(255,170,0,0.12);color:var(--amber)">NOT YET</span><span>Mid-cycle — nothing actionable. The market hasn't reached the buy zone yet.<br><span style="color:#b0b0bc;font-family:Space Mono,monospace;font-size:10px">Technical: DPOs between 30–80. Gate conditions not met.</span></span></div>
-        <div class="gt-row"><span class="gt-key" style="background:rgba(255,80,80,0.12);color:var(--red)">OVERHEATED</span><span>Cycle is stretched high — not a buy zone. Consider taking profits, especially when both indicators peak near 83–90.<br><span style="color:#b0b0bc;font-family:Space Mono,monospace;font-size:10px">Technical: One or both DPOs above 80. Both peaking → EXIT signal.</span></span></div>
-      </div>
-    </div>
-    <div style="margin-left:auto;font-size:9px;font-family:'Space Mono',monospace;color:#b0b0bc" id="gate-updated">as of Feb 21, 2026</div>
+    <div class="gate-led closed"></div>
+    <div class="gate-eyebrow">ALTCOIN MARKET · TOTAL3</div>
+    <div style="font-size:12px;color:#b0b0bc;font-family:'Space Mono',monospace">background only, not a signal</div>
+    <div style="font-size:12px;font-weight:700;color:var(--sub);font-family:'Space Mono',monospace" id="t3-label">LOADING</div>
+    <div style="margin-left:auto;font-size:9px;font-family:'Space Mono',monospace;color:#b0b0bc" id="t3-asof"></div>
   </div>
   <div class="gate-body">
-    <div class="gate-desc" id="gate-desc">Computing TOTAL3 cycle indicators...</div>
-    <div class="gate-readings">
+    <div class="gate-desc">All crypto except Bitcoin and Ethereum. Use it to ask one question: is my coin moving alone, or is the whole altcoin market moving?<br><span style="color:#b0b0bc;font-family:Space Mono,monospace;font-size:11px">Cycle: how the current 20-day and 40-day swings rank in the past 250 days, 0 lowest to 100 highest. Not the price level. Low readings have not led to better returns (16 cases since 2018).</span><div id="t3-why" style="color:var(--amber);font-size:12px"></div></div>
+    <div class="gate-readings t3-readings">
       <div class="reading">
-        <div class="reading-label">1W CYCLE</div>
-        <div class="reading-val" id="gate-1w" style="color:var(--amber)">--</div>
-        <div class="reading-trend" id="gate-1w-trend">--</div>
-        <div class="reading-sub rsub-mid" id="gate-1w-sub">--</div>
-      </div>
-      <div class="reading">
-        <div class="reading-label">2W CYCLE</div>
-        <div class="reading-val" id="gate-2w" style="color:var(--amber)">--</div>
-        <div class="reading-trend" id="gate-2w-trend">--</div>
-        <div class="reading-sub rsub-mid" id="gate-2w-sub">--</div>
-      </div>
-      <div class="reading">
-        <div class="reading-label">TOTAL3 ~</div>
-        <div class="reading-val" id="gate-t3" style="color:var(--blue);font-size:24px;padding-top:2px">--</div>
-        <div style="height:22px"></div>
+        <div class="reading-label">SIZE</div>
+        <div class="reading-val t3-val" style="color:var(--blue)" id="t3-size">--</div>
         <div class="reading-sub rsub-mid">excl. BTC+ETH</div>
+      </div>
+      <div class="reading">
+        <div class="reading-label">30 DAYS</div>
+        <div class="reading-val t3-val" id="t3-30d">--</div>
+        <div class="reading-sub rsub-mid">change</div>
+      </div>
+      <div class="reading">
+        <div class="reading-label">200-DAY</div>
+        <div class="reading-val t3-val" id="t3-200d">--</div>
+        <div class="reading-sub rsub-mid">vs average</div>
+      </div>
+      <div class="reading">
+        <div class="reading-label">1-YR HIGH</div>
+        <div class="reading-val t3-val" id="t3-1y">--</div>
+        <div class="reading-sub rsub-mid">vs high</div>
+      </div>
+      <div class="reading">
+        <div class="reading-label">CYCLE</div>
+        <div class="reading-val t3-val" style="color:var(--amber)" id="t3-cycle">--</div>
+        <div class="reading-sub rsub-mid">20-day / 40-day</div>
       </div>
     </div>
   </div>
@@ -2279,7 +2279,6 @@ const BACKTEST_STATS = {
 // Regeneration process: run pipeline → capture _pipelineAssetStates → rebuild
 // ASSET_SEED with current l2 values AND updated alert strings together as a unit.
 const ASSET_SEED = {"BTC": {"fullname": "Bitcoin", "tier": "REFERENCE", "hot": false, "price": 67970.294031, "ma200_pct": -31.6, "limited": false, "nrows": 4681, "signal": "ACCUMULATE", "l2": {"1d": {"val": 51.0, "trend": "down"}, "3d": {"val": 45.6, "trend": "up"}, "1w": {"val": 10.8, "trend": "down"}, "2w": {"val": 10.2, "trend": "down"}}, "l3": {"2h": {"val": 51.0, "trend": "down"}, "4h": {"val": 54.0, "trend": "down"}, "8h": {"val": 55.6, "trend": "up"}, "12h": {"val": 47.0, "trend": "up"}}, "score": 0, "l3_state": "WAIT", "alert": "\u26a0\ufe0f In the buy zone but 1W + 2W both still declining. Watching for floor to confirm."}, "ETH": {"fullname": "Ethereum", "tier": "REFERENCE", "hot": false, "price": 1967.812115, "ma200_pct": -43.9, "limited": false, "nrows": 3851, "signal": "ACCUMULATE", "l2": {"1d": {"val": 60.1, "trend": "up"}, "3d": {"val": 41.3, "trend": "up"}, "1w": {"val": 15.6, "trend": "up"}, "2w": {"val": 18.8, "trend": "down"}}, "l3": {"2h": {"val": 60.1, "trend": "up"}, "4h": {"val": 58.6, "trend": "up"}, "8h": {"val": 55.3, "trend": "up"}, "12h": {"val": 44.0, "trend": "up"}}, "score": 0, "l3_state": "WAIT", "alert": "\u2705 In the buy zone. 1W: 15.6 \u00b7 2W: 18.8 \u2014 in the buy zone. Watching for Layer 3 trigger."}, "XRP": {"fullname": "XRP / Ripple", "tier": "CORE", "hot": true, "price": 1.428702, "ma200_pct": -39.2, "limited": false, "nrows": 4580, "signal": "ACCUMULATE", "l2": {"1d": {"val": 47.7, "trend": "down"}, "3d": {"val": 31.8, "trend": "up"}, "1w": {"val": 8.0, "trend": "down"}, "2w": {"val": 9.0, "trend": "down"}}, "l3": {"2h": {"val": 47.7, "trend": "down"}, "4h": {"val": 43.2, "trend": "down"}, "8h": {"val": 43.7, "trend": "up"}, "12h": {"val": 33.4, "trend": "up"}}, "score": 0, "l3_state": "WAIT", "alert": "\u26a0\ufe0f In the buy zone but 1W + 2W both still declining. Watching for floor to confirm."}, "QNT": {"fullname": "Quant", "tier": "CORE", "hot": false, "price": 67.057574, "ma200_pct": -22.9, "limited": false, "nrows": 2794, "signal": "WATCH_ENTRY", "l2": {"1d": {"val": 37.3, "trend": "down"}, "3d": {"val": 26.6, "trend": "down"}, "1w": {"val": 28.1, "trend": "down"}, "2w": {"val": 28.9, "trend": "down"}}, "l3": {"2h": {"val": 37.3, "trend": "down"}, "4h": {"val": 37.9, "trend": "down"}, "8h": {"val": 31.5, "trend": "down"}, "12h": {"val": 26.7, "trend": "down"}}, "score": 0, "l3_state": "WAIT", "alert": "\ud83d\udc40 Approaching. 1W: 28.1, 2W: 28.9. Need both below 25 for buy zone."}, "TAO": {"fullname": "Bittensor", "tier": "CORE", "hot": false, "price": 180.959607, "ma200_pct": -40.7, "limited": false, "nrows": 1087, "signal": "WATCH_ENTRY", "l2": {"1d": {"val": 34.9, "trend": "down"}, "3d": {"val": 40.7, "trend": "up"}, "1w": {"val": 26.0, "trend": "down"}, "2w": {"val": 26.7, "trend": "up"}}, "l3": {"2h": {"val": 34.9, "trend": "down"}, "4h": {"val": 39.7, "trend": "down"}, "8h": {"val": 46.7, "trend": "up"}, "12h": {"val": 42.0, "trend": "up"}}, "score": 0, "l3_state": "WAIT", "alert": "\ud83d\udc40 Approaching. 1W: 26.0, 2W: 26.7. Need both below 25 for buy zone."}, "CC": {"fullname": "Canton Network", "tier": "CORE", "hot": false, "price": 0.158438, "ma200_pct": null, "limited": true, "nrows": 104, "signal": "MONITOR", "l2": {"1d": {"val": 37.8, "trend": "up"}, "3d": {"val": 18.3, "trend": "down"}, "1w": {"val": 0.0, "trend": "down"}, "2w": {"val": 50.0, "trend": "down"}}, "l3": {"2h": {"val": 37.8, "trend": "up"}, "4h": {"val": 37.6, "trend": "up"}, "8h": {"val": 17.9, "trend": "up"}, "12h": {"val": 18.1, "trend": "down"}}, "score": 1, "l3_state": "WAIT", "alert": "\u23f3 2W below 35 (now 50.0). Monitoring for cycle to develop."}, "XLM": {"fullname": "Stellar", "tier": "TIER1", "hot": false, "price": 0.162539, "ma200_pct": -44.0, "limited": false, "nrows": 4212, "signal": "ACCUMULATE", "l2": {"1d": {"val": 29.6, "trend": "down"}, "3d": {"val": 27.1, "trend": "up"}, "1w": {"val": 21.3, "trend": "down"}, "2w": {"val": 21.2, "trend": "down"}}, "l3": {"2h": {"val": 29.6, "trend": "down"}, "4h": {"val": 30.0, "trend": "down"}, "8h": {"val": 31.6, "trend": "down"}, "12h": {"val": 27.9, "trend": "up"}}, "score": 1, "l3_state": "AT_FLOOR", "alert": "\u23f3 In the buy zone. Waiting for 4H proxy (30) to drop below 30 and turn \u2191."}, "HBAR": {"fullname": "Hedera", "tier": "TIER1", "hot": false, "price": 0.099779, "ma200_pct": -40.1, "limited": false, "nrows": 2349, "signal": "WATCH_ENTRY", "l2": {"1d": {"val": 47.3, "trend": "down"}, "3d": {"val": 33.3, "trend": "up"}, "1w": {"val": 31.6, "trend": "up"}, "2w": {"val": 27.0, "trend": "up"}}, "l3": {"2h": {"val": 47.3, "trend": "down"}, "4h": {"val": 40.4, "trend": "down"}, "8h": {"val": 33.8, "trend": "down"}, "12h": {"val": 33.4, "trend": "up"}}, "score": 0, "l3_state": "WAIT", "alert": "\ud83d\udc40 Approaching. 1W: 31.6, 2W: 27.0. Need both below 25 for buy zone."}, "XDC": {"fullname": "XDC Network", "tier": "TIER1", "hot": false, "price": 0.035103, "ma200_pct": -40.7, "limited": false, "nrows": 2870, "signal": "ACCUMULATE", "l2": {"1d": {"val": 34.3, "trend": "down"}, "3d": {"val": 30.6, "trend": "down"}, "1w": {"val": 21.0, "trend": "down"}, "2w": {"val": 20.4, "trend": "down"}}, "l3": {"2h": {"val": 34.3, "trend": "down"}, "4h": {"val": 34.5, "trend": "down"}, "8h": {"val": 31.1, "trend": "down"}, "12h": {"val": 30.6, "trend": "down"}}, "score": 0, "l3_state": "AT_FLOOR", "alert": "\u23f3 In the buy zone. Waiting for 4H proxy (34) to drop below 30 and turn \u2191."}, "ALGO": {"fullname": "Algorand", "tier": "TIER1", "hot": false, "price": 0.090461, "ma200_pct": -47.1, "limited": false, "nrows": 2438, "signal": "WATCH_ENTRY", "l2": {"1d": {"val": 36.8, "trend": "down"}, "3d": {"val": 34.8, "trend": "up"}, "1w": {"val": 29.4, "trend": "down"}, "2w": {"val": 33.1, "trend": "down"}}, "l3": {"2h": {"val": 36.8, "trend": "down"}, "4h": {"val": 30.9, "trend": "down"}, "8h": {"val": 36.3, "trend": "down"}, "12h": {"val": 36.6, "trend": "up"}}, "score": 0, "l3_state": "WAIT", "alert": "\ud83d\udc40 Approaching. 1W: 29.4, 2W: 33.1. Need both below 25 for buy zone."}, "IOTA": {"fullname": "IOTA", "tier": "TIER1", "hot": false, "price": 0.070404, "ma200_pct": -47.3, "limited": false, "nrows": 3175, "signal": "MONITOR", "l2": {"1d": {"val": 27.8, "trend": "down"}, "3d": {"val": 27.1, "trend": "up"}, "1w": {"val": 35.6, "trend": "up"}, "2w": {"val": 29.8, "trend": "up"}}, "l3": {"2h": {"val": 27.8, "trend": "down"}, "4h": {"val": 27.2, "trend": "up"}, "8h": {"val": 26.8, "trend": "up"}, "12h": {"val": 27.3, "trend": "up"}}, "score": 3, "l3_state": "ENTRY_NOW", "alert": "\u23f3 1W below 35 (now 35.6). Monitoring for cycle to develop."}, "AERO": {"fullname": "Aerodrome", "tier": "TIER1", "hot": false, "price": 0.312844, "ma200_pct": -61.4, "limited": false, "nrows": 890, "signal": "WATCH_ENTRY", "l2": {"1d": {"val": 35.5, "trend": "down"}, "3d": {"val": 38.6, "trend": "up"}, "1w": {"val": 25.2, "trend": "up"}, "2w": {"val": 23.8, "trend": "up"}}, "l3": {"2h": {"val": 35.5, "trend": "down"}, "4h": {"val": 36.6, "trend": "up"}, "8h": {"val": 39.3, "trend": "up"}, "12h": {"val": 39.0, "trend": "up"}}, "score": 0, "l3_state": "WAIT", "alert": "\ud83d\udc40 Approaching. 1W: 25.2, 2W: 23.8. Need both below 25 for buy zone."}, "FLR": {"fullname": "Flare Network", "tier": "TIER2", "hot": false, "price": 0.009529, "ma200_pct": -41.5, "limited": false, "nrows": 1140, "signal": "WATCH_ENTRY", "l2": {"1d": {"val": 32.0, "trend": "down"}, "3d": {"val": 38.0, "trend": "up"}, "1w": {"val": 30.0, "trend": "down"}, "2w": {"val": 29.8, "trend": "down"}}, "l3": {"2h": {"val": 32.0, "trend": "down"}, "4h": {"val": 30.9, "trend": "down"}, "8h": {"val": 33.7, "trend": "down"}, "12h": {"val": 36.9, "trend": "up"}}, "score": 0, "l3_state": "WAIT", "alert": "\ud83d\udc40 Approaching. 1W: 30.0, 2W: 29.8. Need both below 25 for buy zone."}, "CRO": {"fullname": "Cronos", "tier": "WATCHLIST", "hot": false, "price": 0.077861, "ma200_pct": -44.7, "limited": false, "nrows": 2609, "signal": "WATCH_ENTRY", "l2": {"1d": {"val": 36.3, "trend": "down"}, "3d": {"val": 29.9, "trend": "up"}, "1w": {"val": 23.5, "trend": "down"}, "2w": {"val": 25.9, "trend": "down"}}, "l3": {"2h": {"val": 36.3, "trend": "down"}, "4h": {"val": 28.3, "trend": "up"}, "8h": {"val": 28.3, "trend": "up"}, "12h": {"val": 30.5, "trend": "up"}}, "score": 2, "l3_state": "NEAR", "alert": "\ud83d\udc40 Approaching. 1W: 23.5, 2W: 25.9. Need both below 25 for buy zone."}, "ZORA": {"fullname": "Zora", "tier": "WATCHLIST", "hot": false, "price": 0, "ma200_pct": null, "limited": true, "nrows": 0, "signal": "MONITOR", "l2": {"1d": {"val": 50, "trend": "down"}, "3d": {"val": 50, "trend": "down"}, "1w": {"val": 50, "trend": "down"}, "2w": {"val": 50, "trend": "down"}}, "l3": {"2h": {"val": 50, "trend": "down"}, "4h": {"val": 50, "trend": "down"}, "8h": {"val": 50, "trend": "down"}, "12h": {"val": 50, "trend": "down"}}, "score": 0, "l3_state": "WAIT", "alert": "\u23f3 Newly added. Waiting for data."}};
-const TOTAL3_SEED = [{"date_str": "2025-04-28", "total3": 966671523597.0, "dpo1w": 40.71, "dpo2w": 32.79}, {"date_str": "2025-04-29", "total3": 974346559890.0, "dpo1w": 41.87, "dpo2w": 33.97}, {"date_str": "2025-04-30", "total3": 968372161675.0, "dpo1w": 41.63, "dpo2w": 33.84}, {"date_str": "2025-05-01", "total3": 962910443330.0, "dpo1w": 41.26, "dpo2w": 33.79}, {"date_str": "2025-05-02", "total3": 977136042978.0, "dpo1w": 43.02, "dpo2w": 35.65}, {"date_str": "2025-05-03", "total3": 976537441063.0, "dpo1w": 43.5, "dpo2w": 36.08}, {"date_str": "2025-05-04", "total3": 960961426588.0, "dpo1w": 42.01, "dpo2w": 35.05}, {"date_str": "2025-05-05", "total3": 948033799203.0, "dpo1w": 40.9, "dpo2w": 34.14}, {"date_str": "2025-05-06", "total3": 949683305925.0, "dpo1w": 41.35, "dpo2w": 34.64}, {"date_str": "2025-05-07", "total3": 949922123877.0, "dpo1w": 41.7, "dpo2w": 34.92}, {"date_str": "2025-05-08", "total3": 950524356519.0, "dpo1w": 42.01, "dpo2w": 35.33}, {"date_str": "2025-05-09", "total3": 1029085214858.0, "dpo1w": 50.33, "dpo2w": 43.06}, {"date_str": "2025-05-10", "total3": 1054629013491.0, "dpo1w": 53.0, "dpo2w": 45.81}, {"date_str": "2025-05-11", "total3": 1105308118086.0, "dpo1w": 58.14, "dpo2w": 50.86}, {"date_str": "2025-05-12", "total3": 1082271026591.0, "dpo1w": 55.76, "dpo2w": 48.98}, {"date_str": "2025-05-13", "total3": 1090939856519.0, "dpo1w": 56.67, "dpo2w": 50.08}, {"date_str": "2025-05-14", "total3": 1118233393452.0, "dpo1w": 59.39, "dpo2w": 52.89}, {"date_str": "2025-05-15", "total3": 1090724755668.0, "dpo1w": 56.47, "dpo2w": 50.61}, {"date_str": "2025-05-16", "total3": 1059630569780.0, "dpo1w": 53.22, "dpo2w": 47.98}, {"date_str": "2025-05-17", "total3": 1053663350940.0, "dpo1w": 52.49, "dpo2w": 47.78}, {"date_str": "2025-05-18", "total3": 1038041839028.0, "dpo1w": 50.8, "dpo2w": 46.66}, {"date_str": "2025-05-19", "total3": 1078057903002.0, "dpo1w": 54.85, "dpo2w": 50.77}, {"date_str": "2025-05-20", "total3": 1050600567017.0, "dpo1w": 52.02, "dpo2w": 48.48}, {"date_str": "2025-05-21", "total3": 1054921045954.0, "dpo1w": 52.42, "dpo2w": 49.12}, {"date_str": "2025-05-22", "total3": 1077372296824.0, "dpo1w": 54.71, "dpo2w": 51.51}, {"date_str": "2025-05-23", "total3": 1110419414891.0, "dpo1w": 58.06, "dpo2w": 54.91}, {"date_str": "2025-05-24", "total3": 1061578785711.0, "dpo1w": 52.98, "dpo2w": 50.47}, {"date_str": "2025-05-25", "total3": 1065019386480.0, "dpo1w": 53.4, "dpo2w": 50.97}, {"date_str": "2025-05-26", "total3": 1073567585311.0, "dpo1w": 54.39, "dpo2w": 51.94}, {"date_str": "2025-05-27", "total3": 1068575547892.0, "dpo1w": 53.93, "dpo2w": 51.48}, {"date_str": "2025-05-28", "total3": 1075288791148.0, "dpo1w": 54.7, "dpo2w": 52.12}, {"date_str": "2025-05-29", "total3": 1066292827467.0, "dpo1w": 53.74, "dpo2w": 51.27}, {"date_str": "2025-05-30", "total3": 1047568323640.0, "dpo1w": 51.51, "dpo2w": 49.48}, {"date_str": "2025-05-31", "total3": 1002931932088.0, "dpo1w": 46.52, "dpo2w": 45.24}, {"date_str": "2025-06-01", "total3": 1007879825277.0, "dpo1w": 46.53, "dpo2w": 45.71}, {"date_str": "2025-06-02", "total3": 1014273991407.0, "dpo1w": 46.77, "dpo2w": 46.5}, {"date_str": "2025-06-03", "total3": 1022351910054.0, "dpo1w": 47.08, "dpo2w": 47.23}, {"date_str": "2025-06-04", "total3": 1024066675182.0, "dpo1w": 46.66, "dpo2w": 47.42}, {"date_str": "2025-06-05", "total3": 1010945057786.0, "dpo1w": 44.81, "dpo2w": 46.26}, {"date_str": "2025-06-06", "total3": 974094468063.0, "dpo1w": 40.58, "dpo2w": 42.86}, {"date_str": "2025-06-07", "total3": 993338388043.0, "dpo1w": 41.97, "dpo2w": 44.72}, {"date_str": "2025-06-08", "total3": 1008126718922.0, "dpo1w": 42.94, "dpo2w": 46.13}, {"date_str": "2025-06-09", "total3": 1017632111306.0, "dpo1w": 43.24, "dpo2w": 46.82}, {"date_str": "2025-06-10", "total3": 1049342012145.0, "dpo1w": 46.08, "dpo2w": 49.51}, {"date_str": "2025-06-11", "total3": 1069236101874.0, "dpo1w": 47.62, "dpo2w": 51.07}, {"date_str": "2025-06-12", "total3": 1049136714749.0, "dpo1w": 45.04, "dpo2w": 48.89}, {"date_str": "2025-06-13", "total3": 1014310499645.0, "dpo1w": 40.92, "dpo2w": 45.31}, {"date_str": "2025-06-14", "total3": 1006355629610.0, "dpo1w": 39.66, "dpo2w": 44.27}, {"date_str": "2025-06-15", "total3": 992658105434.0, "dpo1w": 37.79, "dpo2w": 42.76}, {"date_str": "2025-06-16", "total3": 1002879371595.0, "dpo1w": 38.34, "dpo2w": 43.51}, {"date_str": "2025-06-17", "total3": 1004890646448.0, "dpo1w": 38.05, "dpo2w": 43.52}, {"date_str": "2025-06-18", "total3": 986402468809.0, "dpo1w": 35.65, "dpo2w": 41.61}, {"date_str": "2025-06-19", "total3": 991768147571.0, "dpo1w": 35.74, "dpo2w": 41.96}, {"date_str": "2025-06-20", "total3": 987062957183.0, "dpo1w": 34.87, "dpo2w": 41.36}, {"date_str": "2025-06-21", "total3": 965758956057.0, "dpo1w": 32.4, "dpo2w": 39.18}, {"date_str": "2025-06-22", "total3": 957612503503.0, "dpo1w": 31.29, "dpo2w": 38.21}, {"date_str": "2025-06-23", "total3": 930445020029.0, "dpo1w": 28.3, "dpo2w": 35.42}, {"date_str": "2025-06-24", "total3": 982065444188.0, "dpo1w": 33.48, "dpo2w": 40.18}, {"date_str": "2025-06-25", "total3": 988989443536.0, "dpo1w": 34.04, "dpo2w": 40.71}, {"date_str": "2025-06-26", "total3": 984017093560.0, "dpo1w": 33.4, "dpo2w": 40.08}, {"date_str": "2025-06-27", "total3": 964726969748.0, "dpo1w": 31.41, "dpo2w": 38.12}, {"date_str": "2025-06-28", "total3": 974816781457.0, "dpo1w": 32.39, "dpo2w": 38.86}, {"date_str": "2025-06-29", "total3": 988245595361.0, "dpo1w": 33.69, "dpo2w": 39.88}, {"date_str": "2025-06-30", "total3": 1003838185726.0, "dpo1w": 35.17, "dpo2w": 41.14}, {"date_str": "2025-07-01", "total3": 999132257409.0, "dpo1w": 34.46, "dpo2w": 40.55}, {"date_str": "2025-07-02", "total3": 976498582037.0, "dpo1w": 31.88, "dpo2w": 38.28}, {"date_str": "2025-07-03", "total3": 1005352452793.0, "dpo1w": 34.68, "dpo2w": 40.8}, {"date_str": "2025-07-04", "total3": 971511996689.0, "dpo1w": 31.04, "dpo2w": 37.39}, {"date_str": "2025-07-05", "total3": 950862805414.0, "dpo1w": 28.76, "dpo2w": 35.25}, {"date_str": "2025-07-06", "total3": 952756435638.0, "dpo1w": 28.84, "dpo2w": 35.25}, {"date_str": "2025-07-07", "total3": 967160153399.0, "dpo1w": 30.19, "dpo2w": 36.37}, {"date_str": "2025-07-08", "total3": 958842433948.0, "dpo1w": 29.19, "dpo2w": 35.32}, {"date_str": "2025-07-09", "total3": 957531572042.0, "dpo1w": 29.17, "dpo2w": 34.89}, {"date_str": "2025-07-10", "total3": 981741714401.0, "dpo1w": 31.83, "dpo2w": 36.95}, {"date_str": "2025-07-11", "total3": 1027857342626.0, "dpo1w": 36.91, "dpo2w": 41.01}, {"date_str": "2025-07-12", "total3": 1044680116272.0, "dpo1w": 38.95, "dpo2w": 42.3}, {"date_str": "2025-07-13", "total3": 1040867030225.0, "dpo1w": 38.9, "dpo2w": 41.72}, {"date_str": "2025-07-14", "total3": 1060822883407.0, "dpo1w": 41.45, "dpo2w": 43.41}, {"date_str": "2025-07-15", "total3": 1071180161113.0, "dpo1w": 42.8, "dpo2w": 44.21}, {"date_str": "2025-07-16", "total3": 1080109126686.0, "dpo1w": 43.91, "dpo2w": 44.87}, {"date_str": "2025-07-17", "total3": 1103573843223.0, "dpo1w": 46.51, "dpo2w": 46.89}, {"date_str": "2025-07-18", "total3": 1144616254558.0, "dpo1w": 50.95, "dpo2w": 50.57}, {"date_str": "2025-07-19", "total3": 1146852155678.0, "dpo1w": 51.45, "dpo2w": 50.63}, {"date_str": "2025-07-20", "total3": 1157450449493.0, "dpo1w": 52.7, "dpo2w": 51.49}, {"date_str": "2025-07-21", "total3": 1182503771954.0, "dpo1w": 55.43, "dpo2w": 53.71}, {"date_str": "2025-07-22", "total3": 1200822113273.0, "dpo1w": 57.52, "dpo2w": 55.34}, {"date_str": "2025-07-23", "total3": 1210551833458.0, "dpo1w": 58.88, "dpo2w": 56.25}, {"date_str": "2025-07-24", "total3": 1146566241566.0, "dpo1w": 52.4, "dpo2w": 50.25}, {"date_str": "2025-07-25", "total3": 1131332908231.0, "dpo1w": 51.07, "dpo2w": 48.78}, {"date_str": "2025-07-26", "total3": 1149256469806.0, "dpo1w": 53.24, "dpo2w": 50.44}, {"date_str": "2025-07-27", "total3": 1154384955221.0, "dpo1w": 54.07, "dpo2w": 50.91}, {"date_str": "2025-07-28", "total3": 1181107399804.0, "dpo1w": 57.11, "dpo2w": 53.43}, {"date_str": "2025-07-29", "total3": 1139568780086.0, "dpo1w": 53.1, "dpo2w": 49.51}, {"date_str": "2025-07-30", "total3": 1139441649379.0, "dpo1w": 53.32, "dpo2w": 49.47}, {"date_str": "2025-07-31", "total3": 1128086499246.0, "dpo1w": 52.2, "dpo2w": 48.33}, {"date_str": "2025-08-01", "total3": 1105190116559.0, "dpo1w": 49.78, "dpo2w": 46.13}, {"date_str": "2025-08-02", "total3": 1080000705292.0, "dpo1w": 47.09, "dpo2w": 43.75}, {"date_str": "2025-08-03", "total3": 1049013631137.0, "dpo1w": 43.84, "dpo2w": 40.76}, {"date_str": "2025-08-04", "total3": 1081569884474.0, "dpo1w": 47.11, "dpo2w": 43.8}, {"date_str": "2025-08-05", "total3": 1108067869211.0, "dpo1w": 49.7, "dpo2w": 46.3}, {"date_str": "2025-08-06", "total3": 1086659694333.0, "dpo1w": 47.21, "dpo2w": 44.27}, {"date_str": "2025-08-07", "total3": 1100646752487.0, "dpo1w": 48.37, "dpo2w": 45.56}, {"date_str": "2025-08-08", "total3": 1151016864114.0, "dpo1w": 53.23, "dpo2w": 50.43}, {"date_str": "2025-08-09", "total3": 1159258459200.0, "dpo1w": 53.74, "dpo2w": 51.36}, {"date_str": "2025-08-10", "total3": 1174363705329.0, "dpo1w": 55.03, "dpo2w": 52.98}, {"date_str": "2025-08-11", "total3": 1174026521353.0, "dpo1w": 54.7, "dpo2w": 53.04}, {"date_str": "2025-08-12", "total3": 1148534846653.0, "dpo1w": 51.67, "dpo2w": 50.7}, {"date_str": "2025-08-13", "total3": 1193244236311.0, "dpo1w": 55.79, "dpo2w": 55.05}, {"date_str": "2025-08-14", "total3": 1222940673072.0, "dpo1w": 58.5, "dpo2w": 57.9}, {"date_str": "2025-08-15", "total3": 1172756412566.0, "dpo1w": 52.95, "dpo2w": 53.14}, {"date_str": "2025-08-16", "total3": 1173300710199.0, "dpo1w": 52.63, "dpo2w": 53.15}, {"date_str": "2025-08-17", "total3": 1181159226016.0, "dpo1w": 53.05, "dpo2w": 53.79}, {"date_str": "2025-08-18", "total3": 1190286694873.0, "dpo1w": 53.49, "dpo2w": 54.55}, {"date_str": "2025-08-19", "total3": 1168876325483.0, "dpo1w": 50.9, "dpo2w": 52.37}, {"date_str": "2025-08-20", "total3": 1128515641289.0, "dpo1w": 46.33, "dpo2w": 48.4}, {"date_str": "2025-08-21", "total3": 1166996077580.0, "dpo1w": 49.89, "dpo2w": 51.87}, {"date_str": "2025-08-22", "total3": 1141073759399.0, "dpo1w": 46.83, "dpo2w": 49.28}, {"date_str": "2025-08-23", "total3": 1214888156126.0, "dpo1w": 54.07, "dpo2w": 56.02}, {"date_str": "2025-08-24", "total3": 1207029206818.0, "dpo1w": 53.09, "dpo2w": 55.15}, {"date_str": "2025-08-25", "total3": 1197967963517.0, "dpo1w": 51.91, "dpo2w": 54.2}, {"date_str": "2025-08-26", "total3": 1133913804823.0, "dpo1w": 44.97, "dpo2w": 48.02}, {"date_str": "2025-08-27", "total3": 1172142563532.0, "dpo1w": 48.6, "dpo2w": 51.51}, {"date_str": "2025-08-28", "total3": 1167358069026.0, "dpo1w": 47.78, "dpo2w": 50.88}, {"date_str": "2025-08-29", "total3": 1194792707451.0, "dpo1w": 50.2, "dpo2w": 53.32}, {"date_str": "2025-08-30", "total3": 1154696174886.0, "dpo1w": 45.65, "dpo2w": 49.32}, {"date_str": "2025-08-31", "total3": 1162063572411.0, "dpo1w": 45.96, "dpo2w": 49.83}, {"date_str": "2025-09-01", "total3": 1152081605376.0, "dpo1w": 44.42, "dpo2w": 48.74}, {"date_str": "2025-09-02", "total3": 1147508741144.0, "dpo1w": 43.57, "dpo2w": 48.22}, {"date_str": "2025-09-03", "total3": 1186782435207.0, "dpo1w": 47.06, "dpo2w": 51.89}, {"date_str": "2025-09-04", "total3": 1190196909621.0, "dpo1w": 46.71, "dpo2w": 52.1}, {"date_str": "2025-09-05", "total3": 1168017740299.0, "dpo1w": 43.85, "dpo2w": 49.79}, {"date_str": "2025-09-06", "total3": 1178667754846.0, "dpo1w": 44.42, "dpo2w": 50.65}, {"date_str": "2025-09-07", "total3": 1175846742002.0, "dpo1w": 43.55, "dpo2w": 50.24}, {"date_str": "2025-09-08", "total3": 1198271756737.0, "dpo1w": 45.27, "dpo2w": 52.15}, {"date_str": "2025-09-09", "total3": 1220520389041.0, "dpo1w": 47.09, "dpo2w": 54.08}, {"date_str": "2025-09-10", "total3": 1221267100088.0, "dpo1w": 46.9, "dpo2w": 53.98}, {"date_str": "2025-09-11", "total3": 1243290161714.0, "dpo1w": 48.86, "dpo2w": 55.86}, {"date_str": "2025-09-12", "total3": 1261551157757.0, "dpo1w": 50.49, "dpo2w": 57.38}, {"date_str": "2025-09-13", "total3": 1287571250684.0, "dpo1w": 52.79, "dpo2w": 59.54}, {"date_str": "2025-09-14", "total3": 1298724802295.0, "dpo1w": 53.59, "dpo2w": 60.23}, {"date_str": "2025-09-15", "total3": 1277751488820.0, "dpo1w": 51.11, "dpo2w": 57.98}, {"date_str": "2025-09-16", "total3": 1261164819433.0, "dpo1w": 49.32, "dpo2w": 56.15}, {"date_str": "2025-09-17", "total3": 1277530662226.0, "dpo1w": 50.94, "dpo2w": 57.39}, {"date_str": "2025-09-18", "total3": 1300337760846.0, "dpo1w": 53.25, "dpo2w": 59.23}, {"date_str": "2025-09-19", "total3": 1311183908719.0, "dpo1w": 54.27, "dpo2w": 59.97}, {"date_str": "2025-09-20", "total3": 1282117659069.0, "dpo1w": 51.34, "dpo2w": 56.97}, {"date_str": "2025-09-21", "total3": 1293016894309.0, "dpo1w": 52.57, "dpo2w": 57.67}, {"date_str": "2025-09-22", "total3": 1283978712923.0, "dpo1w": 51.78, "dpo2w": 56.48}, {"date_str": "2025-09-23", "total3": 1234740736655.0, "dpo1w": 46.69, "dpo2w": 51.47}, {"date_str": "2025-09-24", "total3": 1227721336823.0, "dpo1w": 45.82, "dpo2w": 50.46}, {"date_str": "2025-09-25", "total3": 1237582700755.0, "dpo1w": 46.73, "dpo2w": 51.06}, {"date_str": "2025-09-26", "total3": 1178197514851.0, "dpo1w": 40.56, "dpo2w": 45.18}, {"date_str": "2025-09-27", "total3": 1206952276379.0, "dpo1w": 43.54, "dpo2w": 47.59}, {"date_str": "2025-09-28", "total3": 1205592644136.0, "dpo1w": 43.3, "dpo2w": 47.18}, {"date_str": "2025-09-29", "total3": 1227284396573.0, "dpo1w": 45.39, "dpo2w": 48.93}, {"date_str": "2025-09-30", "total3": 1235903372936.0, "dpo1w": 46.05, "dpo2w": 49.49}, {"date_str": "2025-10-01", "total3": 1221279426262.0, "dpo1w": 44.23, "dpo2w": 47.82}, {"date_str": "2025-10-02", "total3": 1266423286952.0, "dpo1w": 48.48, "dpo2w": 51.85}, {"date_str": "2025-10-03", "total3": 1305357481466.0, "dpo1w": 51.96, "dpo2w": 55.25}, {"date_str": "2025-10-04", "total3": 1316106608827.0, "dpo1w": 52.54, "dpo2w": 55.9}, {"date_str": "2025-10-05", "total3": 1295994951076.0, "dpo1w": 49.96, "dpo2w": 53.62}, {"date_str": "2025-10-06", "total3": 1298114959023.0, "dpo1w": 49.69, "dpo2w": 53.51}, {"date_str": "2025-10-07", "total3": 1326769740257.0, "dpo1w": 52.24, "dpo2w": 55.87}, {"date_str": "2025-10-08", "total3": 1297274835575.0, "dpo1w": 48.86, "dpo2w": 52.74}, {"date_str": "2025-10-09", "total3": 1316569857572.0, "dpo1w": 50.49, "dpo2w": 54.22}, {"date_str": "2025-10-10", "total3": 1290220873383.0, "dpo1w": 47.41, "dpo2w": 51.43}, {"date_str": "2025-10-11", "total3": 1121785310642.0, "dpo1w": 29.71, "dpo2w": 35.24}, {"date_str": "2025-10-12", "total3": 1123047754799.0, "dpo1w": 29.47, "dpo2w": 35.05}, {"date_str": "2025-10-13", "total3": 1207371442422.0, "dpo1w": 37.96, "dpo2w": 42.69}, {"date_str": "2025-10-14", "total3": 1231730737695.0, "dpo1w": 40.44, "dpo2w": 44.65}, {"date_str": "2025-10-15", "total3": 1192957388533.0, "dpo1w": 36.29, "dpo2w": 40.65}, {"date_str": "2025-10-16", "total3": 1165209968046.0, "dpo1w": 33.26, "dpo2w": 37.75}, {"date_str": "2025-10-17", "total3": 1140136434325.0, "dpo1w": 30.67, "dpo2w": 35.2}, {"date_str": "2025-10-18", "total3": 1111591862383.0, "dpo1w": 27.68, "dpo2w": 32.3}, {"date_str": "2025-10-19", "total3": 1131602452899.0, "dpo1w": 29.65, "dpo2w": 33.96}, {"date_str": "2025-10-20", "total3": 1142643155324.0, "dpo1w": 30.54, "dpo2w": 34.8}, {"date_str": "2025-10-21", "total3": 1150803679106.0, "dpo1w": 31.2, "dpo2w": 35.45}, {"date_str": "2025-10-22", "total3": 1126326705213.0, "dpo1w": 28.46, "dpo2w": 33.01}, {"date_str": "2025-10-23", "total3": 1116358062267.0, "dpo1w": 27.3, "dpo2w": 31.85}, {"date_str": "2025-10-24", "total3": 1131130175987.0, "dpo1w": 28.57, "dpo2w": 33.08}, {"date_str": "2025-10-25", "total3": 1139301146944.0, "dpo1w": 29.11, "dpo2w": 33.73}, {"date_str": "2025-10-26", "total3": 1152488173387.0, "dpo1w": 30.06, "dpo2w": 34.84}, {"date_str": "2025-10-27", "total3": 1176201837390.0, "dpo1w": 32.18, "dpo2w": 37.09}, {"date_str": "2025-10-28", "total3": 1166691491904.0, "dpo1w": 30.79, "dpo2w": 36.08}, {"date_str": "2025-10-29", "total3": 1148829923057.0, "dpo1w": 28.68, "dpo2w": 34.29}, {"date_str": "2025-10-30", "total3": 1148211095282.0, "dpo1w": 28.19, "dpo2w": 34.08}, {"date_str": "2025-10-31", "total3": 1103515409242.0, "dpo1w": 23.24, "dpo2w": 29.65}, {"date_str": "2025-11-01", "total3": 1126176852684.0, "dpo1w": 25.66, "dpo2w": 31.57}, {"date_str": "2025-11-02", "total3": 1135506828995.0, "dpo1w": 26.69, "dpo2w": 32.11}, {"date_str": "2025-11-03", "total3": 1140599037109.0, "dpo1w": 27.16, "dpo2w": 32.24}, {"date_str": "2025-11-04", "total3": 1061753414743.0, "dpo1w": 18.9, "dpo2w": 24.46}, {"date_str": "2025-11-05", "total3": 1029460784357.0, "dpo1w": 15.5, "dpo2w": 21.08}, {"date_str": "2025-11-06", "total3": 1063876375027.0, "dpo1w": 19.09, "dpo2w": 24.02}, {"date_str": "2025-11-07", "total3": 1043387819669.0, "dpo1w": 17.06, "dpo2w": 21.81}, {"date_str": "2025-11-08", "total3": 1092412149338.0, "dpo1w": 22.36, "dpo2w": 26.22}, {"date_str": "2025-11-09", "total3": 1082983737541.0, "dpo1w": 21.61, "dpo2w": 25.11}, {"date_str": "2025-11-10", "total3": 1102489268580.0, "dpo1w": 23.83, "dpo2w": 26.77}, {"date_str": "2025-11-11", "total3": 1122299199673.0, "dpo1w": 26.12, "dpo2w": 28.68}, {"date_str": "2025-11-12", "total3": 1082867585439.0, "dpo1w": 22.39, "dpo2w": 25.07}, {"date_str": "2025-11-13", "total3": 1080370536910.0, "dpo1w": 22.58, "dpo2w": 24.86}, {"date_str": "2025-11-14", "total3": 1047219467830.0, "dpo1w": 19.58, "dpo2w": 21.63}, {"date_str": "2025-11-15", "total3": 1021820227020.0, "dpo1w": 17.31, "dpo2w": 19.2}, {"date_str": "2025-11-16", "total3": 1043868437331.0, "dpo1w": 19.88, "dpo2w": 21.31}, {"date_str": "2025-11-17", "total3": 1024580629231.0, "dpo1w": 18.14, "dpo2w": 19.57}, {"date_str": "2025-11-18", "total3": 1011671295180.0, "dpo1w": 17.15, "dpo2w": 18.44}, {"date_str": "2025-11-19", "total3": 1040480806282.0, "dpo1w": 20.55, "dpo2w": 21.16}, {"date_str": "2025-11-20", "total3": 1017220690591.0, "dpo1w": 18.49, "dpo2w": 19.0}, {"date_str": "2025-11-21", "total3": 979090273543.0, "dpo1w": 15.04, "dpo2w": 15.38}, {"date_str": "2025-11-22", "total3": 957979637286.0, "dpo1w": 13.26, "dpo2w": 13.53}, {"date_str": "2025-11-23", "total3": 953667421857.0, "dpo1w": 13.08, "dpo2w": 13.26}, {"date_str": "2025-11-24", "total3": 968963393208.0, "dpo1w": 14.88, "dpo2w": 14.81}, {"date_str": "2025-11-25", "total3": 996966314729.0, "dpo1w": 18.23, "dpo2w": 17.45}, {"date_str": "2025-11-26", "total3": 998604777866.0, "dpo1w": 18.79, "dpo2w": 17.63}, {"date_str": "2025-11-27", "total3": 1013811638632.0, "dpo1w": 20.73, "dpo2w": 19.06}, {"date_str": "2025-11-28", "total3": 1011009782519.0, "dpo1w": 20.86, "dpo2w": 18.84}, {"date_str": "2025-11-29", "total3": 1002213453937.0, "dpo1w": 20.3, "dpo2w": 18.01}, {"date_str": "2025-11-30", "total3": 997717972406.0, "dpo1w": 20.23, "dpo2w": 17.61}, {"date_str": "2025-12-01", "total3": 987727292073.0, "dpo1w": 19.5, "dpo2w": 16.75}, {"date_str": "2025-12-02", "total3": 954556955579.0, "dpo1w": 16.44, "dpo2w": 13.65}, {"date_str": "2025-12-03", "total3": 992847151870.0, "dpo1w": 20.98, "dpo2w": 17.34}, {"date_str": "2025-12-04", "total3": 1015987174493.0, "dpo1w": 23.98, "dpo2w": 19.61}, {"date_str": "2025-12-05", "total3": 997368092804.0, "dpo1w": 22.7, "dpo2w": 18.02}, {"date_str": "2025-12-06", "total3": 980289604351.0, "dpo1w": 21.65, "dpo2w": 16.64}, {"date_str": "2025-12-07", "total3": 981581316762.0, "dpo1w": 22.51, "dpo2w": 16.94}, {"date_str": "2025-12-08", "total3": 984599401825.0, "dpo1w": 23.53, "dpo2w": 17.46}, {"date_str": "2025-12-09", "total3": 991044207127.0, "dpo1w": 24.99, "dpo2w": 18.27}, {"date_str": "2025-12-10", "total3": 1002402068129.0, "dpo1w": 26.81, "dpo2w": 19.56}, {"date_str": "2025-12-11", "total3": 998314884232.0, "dpo1w": 26.65, "dpo2w": 19.4}, {"date_str": "2025-12-12", "total3": 992169471726.0, "dpo1w": 26.39, "dpo2w": 19.04}, {"date_str": "2025-12-13", "total3": 980787076544.0, "dpo1w": 25.86, "dpo2w": 18.29}, {"date_str": "2025-12-14", "total3": 992479508347.0, "dpo1w": 27.79, "dpo2w": 19.73}, {"date_str": "2025-12-15", "total3": 972566877618.0, "dpo1w": 26.31, "dpo2w": 18.22}, {"date_str": "2025-12-16", "total3": 958478357679.0, "dpo1w": 25.28, "dpo2w": 17.26}, {"date_str": "2025-12-17", "total3": 963915689532.0, "dpo1w": 26.21, "dpo2w": 18.14}, {"date_str": "2025-12-18", "total3": 938657148198.0, "dpo1w": 23.85, "dpo2w": 16.19}, {"date_str": "2025-12-19", "total3": 923184128348.0, "dpo1w": 22.56, "dpo2w": 15.2}, {"date_str": "2025-12-20", "total3": 951343857640.0, "dpo1w": 25.84, "dpo2w": 18.24}, {"date_str": "2025-12-21", "total3": 957751190670.0, "dpo1w": 26.9, "dpo2w": 19.28}, {"date_str": "2025-12-22", "total3": 955394735640.0, "dpo1w": 27.01, "dpo2w": 19.54}, {"date_str": "2025-12-23", "total3": 952796625413.0, "dpo1w": 27.16, "dpo2w": 19.73}, {"date_str": "2025-12-24", "total3": 941534928686.0, "dpo1w": 26.35, "dpo2w": 19.1}, {"date_str": "2025-12-25", "total3": 939591899422.0, "dpo1w": 26.47, "dpo2w": 19.34}, {"date_str": "2025-12-26", "total3": 928575058806.0, "dpo1w": 25.73, "dpo2w": 18.58}, {"date_str": "2025-12-27", "total3": 934968962300.0, "dpo1w": 26.9, "dpo2w": 19.51}, {"date_str": "2025-12-28", "total3": 950573280124.0, "dpo1w": 28.99, "dpo2w": 21.29}, {"date_str": "2025-12-29", "total3": 952596602604.0, "dpo1w": 29.63, "dpo2w": 21.82}, {"date_str": "2025-12-30", "total3": 943612532668.0, "dpo1w": 29.11, "dpo2w": 21.34}, {"date_str": "2025-12-31", "total3": 949922988070.0, "dpo1w": 30.02, "dpo2w": 22.29}, {"date_str": "2026-01-01", "total3": 941725005941.0, "dpo1w": 29.5, "dpo2w": 21.95}, {"date_str": "2026-01-02", "total3": 956745712867.0, "dpo1w": 31.43, "dpo2w": 23.92}, {"date_str": "2026-01-03", "total3": 982847201883.0, "dpo1w": 34.54, "dpo2w": 26.9}, {"date_str": "2026-01-04", "total3": 990468437531.0, "dpo1w": 35.51, "dpo2w": 28.06}, {"date_str": "2026-01-05", "total3": 1005136002272.0, "dpo1w": 37.17, "dpo2w": 29.91}, {"date_str": "2026-01-06", "total3": 1030822847510.0, "dpo1w": 40.1, "dpo2w": 32.89}, {"date_str": "2026-01-07", "total3": 1038178204804.0, "dpo1w": 41.07, "dpo2w": 34.08}, {"date_str": "2026-01-08", "total3": 1011410268184.0, "dpo1w": 38.69, "dpo2w": 32.07}, {"date_str": "2026-01-09", "total3": 1003479635151.0, "dpo1w": 38.29, "dpo2w": 31.79}, {"date_str": "2026-01-10", "total3": 997032188499.0, "dpo1w": 38.01, "dpo2w": 31.37}, {"date_str": "2026-01-11", "total3": 993909192213.0, "dpo1w": 38.11, "dpo2w": 31.27}, {"date_str": "2026-01-12", "total3": 999755825045.0, "dpo1w": 39.05, "dpo2w": 32.17}, {"date_str": "2026-01-13", "total3": 997785865466.0, "dpo1w": 39.17, "dpo2w": 32.37}, {"date_str": "2026-01-14", "total3": 1034682244362.0, "dpo1w": 43.26, "dpo2w": 36.17}, {"date_str": "2026-01-15", "total3": 1030853081238.0, "dpo1w": 43.08, "dpo2w": 36.12}, {"date_str": "2026-01-16", "total3": 1012583049231.0, "dpo1w": 41.49, "dpo2w": 34.68}, {"date_str": "2026-01-17", "total3": 1016263898961.0, "dpo1w": 42.1, "dpo2w": 35.26}, {"date_str": "2026-01-18", "total3": 1014780233854.0, "dpo1w": 42.11, "dpo2w": 35.42}, {"date_str": "2026-01-19", "total3": 991762387563.0, "dpo1w": 39.95, "dpo2w": 33.59}, {"date_str": "2026-01-20", "total3": 984967742491.0, "dpo1w": 39.44, "dpo2w": 33.26}, {"date_str": "2026-01-21", "total3": 952325662031.0, "dpo1w": 36.14, "dpo2w": 30.45}, {"date_str": "2026-01-22", "total3": 965120912625.0, "dpo1w": 37.5, "dpo2w": 31.91}, {"date_str": "2026-01-23", "total3": 964226601499.0, "dpo1w": 37.4, "dpo2w": 32.1}, {"date_str": "2026-01-24", "total3": 965930274856.0, "dpo1w": 37.54, "dpo2w": 32.58}, {"date_str": "2026-01-25", "total3": 961613983106.0, "dpo1w": 37.12, "dpo2w": 32.5}, {"date_str": "2026-01-26", "total3": 933993778406.0, "dpo1w": 34.24, "dpo2w": 30.29}, {"date_str": "2026-01-27", "total3": 954430303928.0, "dpo1w": 36.31, "dpo2w": 32.58}, {"date_str": "2026-01-28", "total3": 963570719256.0, "dpo1w": 37.19, "dpo2w": 33.76}, {"date_str": "2026-01-29", "total3": 963850372402.0, "dpo1w": 37.19, "dpo2w": 34.09}, {"date_str": "2026-01-30", "total3": 930547483639.0, "dpo1w": 33.73, "dpo2w": 31.2}, {"date_str": "2026-01-31", "total3": 918611591740.0, "dpo1w": 32.47, "dpo2w": 30.35}, {"date_str": "2026-02-01", "total3": 873783450883.0, "dpo1w": 27.74, "dpo2w": 26.42}, {"date_str": "2026-02-02", "total3": 860713545095.0, "dpo1w": 26.37, "dpo2w": 25.47}, {"date_str": "2026-02-03", "total3": 873487755590.0, "dpo1w": 27.73, "dpo2w": 26.8}, {"date_str": "2026-02-04", "total3": 859539765451.0, "dpo1w": 26.2, "dpo2w": 25.55}, {"date_str": "2026-02-05", "total3": 831846869912.0, "dpo1w": 23.2, "dpo2w": 23.03}, {"date_str": "2026-02-06", "total3": 749663524468.0, "dpo1w": 14.62, "dpo2w": 15.28}, {"date_str": "2026-02-07", "total3": 815211448453.0, "dpo1w": 21.32, "dpo2w": 21.56}, {"date_str": "2026-02-08", "total3": 809874930084.0, "dpo1w": 20.71, "dpo2w": 21.17}, {"date_str": "2026-02-09", "total3": 799102765955.0, "dpo1w": 19.62, "dpo2w": 20.31}, {"date_str": "2026-02-10", "total3": 807742814554.0, "dpo1w": 20.55, "dpo2w": 21.32}, {"date_str": "2026-02-11", "total3": 796897745348.0, "dpo1w": 19.53, "dpo2w": 20.44}, {"date_str": "2026-02-12", "total3": 788326372934.0, "dpo1w": 18.68, "dpo2w": 19.75}, {"date_str": "2026-02-13", "total3": 790150103169.0, "dpo1w": 18.94, "dpo2w": 20.0}, {"date_str": "2026-02-14", "total3": 805967505068.0, "dpo1w": 20.6, "dpo2w": 21.48}, {"date_str": "2026-02-15", "total3": 826964857550.0, "dpo1w": 22.76, "dpo2w": 23.48}, {"date_str": "2026-02-16", "total3": 813739406213.0, "dpo1w": 21.47, "dpo2w": 22.25}, {"date_str": "2026-02-17", "total3": 816510002947.0, "dpo1w": 21.72, "dpo2w": 22.5}, {"date_str": "2026-02-18", "total3": 813724555031.0, "dpo1w": 21.32, "dpo2w": 22.28}, {"date_str": "2026-02-19", "total3": 801065902084.0, "dpo1w": 19.98, "dpo2w": 21.13}, {"date_str": "2026-02-20", "total3": 800759944500.0, "dpo1w": 20.02, "dpo2w": 21.09}, {"date_str": "2026-02-21", "total3": 811722971449.0, "dpo1w": 21.25, "dpo2w": 22.13}];
 // ── COINGECKO API CONFIG ──
 // Once Cloudflare Worker is deployed, paste its URL below.
 // Example: 'https://mcat-coingecko-proxy.yourusername.workers.dev'
@@ -2381,7 +2380,6 @@ const TIER_GRID = {REFERENCE:'ref-grid', CORE:'core-grid', TIER1:'t1-grid', TIER
 let liveData = {};
 let hotAssets = [];
 let hiddenAssets = [];
-let currentGate = {noData:true,reason:'loading',lastDate:null,v1w:null,v2w:null,t1w:null,t2w:null,isOpen:false,isWarn:false};
 
 // Init liveData from seed
 function initFromSeed(){
@@ -2402,13 +2400,6 @@ function fmt(p){
 }
 function fc(v){return v<20?'fill-low':v<80?'fill-mid':'fill-high';}
 function cc(v){return v<20?'col-low':v<80?'col-mid':'col-high';}
-function subLabel(v){
-  if(v<20)return['rsub-floor','AT FLOOR'];
-  if(v<40)return['rsub-low','LOW RANGE'];
-  if(v<60)return['rsub-mid','MID RANGE'];
-  if(v<80)return['rsub-high','HIGH'];
-  return['rsub-peak','NEAR PEAK'];
-}
 
 // ── DPO ──
 function calcDPO(closes,period){
@@ -3486,27 +3477,6 @@ function toggleEditPopup(ticker){
   if(!isOpen) el.classList.add('open');
 }
 
-function buildL1Strip(){
-  const g=currentGate;
-  if(g.noData)return`<span class="l1-gate-pill nodata">${g.reason==='loading'?'LOADING':'NO DATA'}</span>
-  <div class="l1-vals">
-    <div class="l1-val-item"><span class="l1-tf">1W</span><span>--</span></div>
-    <div class="l1-val-item"><span class="l1-tf">2W</span><span>--</span></div>
-  </div>`;
-  const isConfirmed=g.isConfirmed;
-  const isOpen=g.isOpen;
-  const isWarn=g.isWarn;
-  const pillCls=isConfirmed?'open':isOpen?'open':isWarn?'warn':'monitoring';
-  const pillTxt=isConfirmed?'✓✓ IN BUY ZONE':isOpen?'✓ IN BUY ZONE':isWarn?'OVERHEATED':'NOT YET';
-  const t1Clr=g.v1w<20?'var(--green)':g.v1w>70?'var(--red)':'var(--sub)';
-  const t2Clr=g.v2w<20?'var(--green)':g.v2w>70?'var(--red)':'var(--sub)';
-  return`<span class="l1-gate-pill ${pillCls}">${pillTxt}</span>
-  <div class="l1-vals">
-    <div class="l1-val-item"><span class="l1-tf">1W</span><span style="color:${t1Clr}">${g.v1w.toFixed(1)}</span><span class="${g.t1w==='up'?'up':'dn'}">${g.t1w==='up'?'↑':'↓'}</span></div>
-    <div class="l1-val-item"><span class="l1-tf">2W</span><span style="color:${t2Clr}">${g.v2w.toFixed(1)}</span><span class="${g.t2w==='up'?'up':'dn'}">${g.t2w==='up'?'↑':'↓'}</span></div>
-  </div>`;
-}
-
 // ── Automation display helpers ──
 function renderExitBanner(auto){
   if(!auto || !auto.exit_level) return '';
@@ -3578,11 +3548,6 @@ function buildCard(ticker,isHot=false){
   // 24hr price change
   const chg24=a.price_change_24h;
   const chgStr=chg24!=null?`<span style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;margin-left:6px;color:${chg24>=0?'var(--green)':'var(--red)'}">${chg24>=0?'+':''}${chg24.toFixed(1)}%</span>`:'';
-
-  // L1 gate pill for card header
-  const g=currentGate;
-  const l1PillCls=g.noData?'nodata':g.isConfirmed?'open':g.isOpen?'open':g.isWarn?'warn':'monitoring';
-  const l1PillTxt=g.noData?(g.reason==='loading'?'LOADING':'NO DATA'):g.isConfirmed?'✓✓ IN BUY ZONE':g.isOpen?'✓ IN BUY ZONE':g.isWarn?'OVERHEATED':'NOT YET';
 
   const TIER_STYLES={
     REFERENCE:{color:'var(--sub)',   bg:'rgba(122,112,96,0.12)'},
@@ -3732,13 +3697,6 @@ function buildCard(ticker,isHot=false){
     </div>
     </div>
     <div class="divider"></div>
-    <div class="l1" style="display:flex;align-items:center;justify-content:space-between;">
-      <div class="layer-title" style="color:var(--amber);margin-bottom:0;">
-        <span class="layer-title-bar" style="background:var(--amber)"></span>
-        LAYER 1 — MASTER GATE
-      </div>
-      <span class="l1-gate-pill ${l1PillCls}" id="l1-${ticker}">${l1PillTxt}</span>
-    </div>
     <div class="l2">
       <div class="layer-title" style="color:var(--blue)">
         <span class="layer-title-bar" style="background:var(--blue)"></span>
@@ -3830,77 +3788,46 @@ function renderAll(){
   updateSectionHeaders();
 }
 
-// ── GATE UI ──
-// ── LAYER 1 NO-DATA STATE (gate work order, January 2027) ──
-// The gate never shows a reading that did not come from current data.
-// reason: 'loading' (page start) | 'fetch' (data call failed) | 'stale' (Total3 history too old)
-function renderGateNoData(g){
-  const reason=g.reason||'loading';
-  const label=reason==='loading'?'LOADING':'NO DATA';
-  currentGate={noData:true,reason,lastDate:g.lastDate||null,v1w:null,v2w:null,t1w:null,t2w:null,isOpen:false,isWarn:false};
-  document.getElementById('gate-led').className='gate-led closed';
-  const st=document.getElementById('gate-status-text');
-  st.textContent=reason==='loading'?'Loading...':'NO DATA';
-  st.style.color=reason==='loading'?'var(--amber)':'var(--sub)';
-  ['gate-1w','gate-2w','gate-1w-trend','gate-2w-trend'].forEach(id=>{document.getElementById(id).textContent='--';});
-  ['gate-1w-sub','gate-2w-sub'].forEach(id=>{const el=document.getElementById(id);el.className='reading-sub rsub-mid';el.textContent='--';});
-  document.getElementById('gate-t3').textContent=g.total3?'$'+(g.total3/1e9).toFixed(0)+'B':'--';
-  const why=reason==='stale'?'Layer 1 has no current reading. Its Total3 history ends '+g.lastDate+'.'
-    :reason==='fetch'?'Layer 1 has no current reading. The Total3 data call failed.'
-    :'Computing TOTAL3 cycle indicators...';
-  document.getElementById('gate-desc').textContent=why;
-  document.getElementById('gate-updated').textContent=reason==='stale'?'history ends '+g.lastDate:reason==='fetch'?'no data':'';
-  document.querySelectorAll('[id^="l1-"]').forEach(el=>{
-    el.className='l1-gate-pill nodata';
-    el.textContent=label;
-  });
-  if (typeof updateContextStrip === 'function') updateContextStrip();
-  if (typeof ctxTooltipInit === 'function') ctxTooltipInit();
+// ── ALTCOIN MARKET PANEL (Total3), January 2027 ──
+// Background only. The refresh script works out the numbers (descriptors.total3).
+// Nothing here feeds a signal, a card, sizing or the AI text.
+const TOTAL3_MAX_AGE_HOURS=48;   // older numbers are never shown as current
+function readTotal3(){
+  if(!pipelineData)return{label:'NO DATA',why:'The saved market data could not be loaded.'};
+  const t=pipelineData.descriptors&&pipelineData.descriptors.total3;
+  if(!t)return{label:'NO DATA',why:'No reading yet. The next data refresh will make one.'};
+  const made=Date.parse(t.as_of);
+  if(isNaN(made))return{label:'NO DATA',why:'The last refresh could not make a reading.'};
+  const asOf=new Date(made).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  if(Date.now()-made>TOTAL3_MAX_AGE_HOURS*3600000)return{label:'NO DATA',why:'The last reading is from '+asOf+', more than '+TOTAL3_MAX_AGE_HOURS+' hours ago.'};
+  if(t.status==='checking')return{label:'NO DATA',why:'The last refresh ('+asOf+') returned a size too far from the one before. A later refresh will settle it.'};
+  if(t.status==='no_history')return{label:'NO DATA',why:'The last refresh ('+asOf+') could not read its saved history.'};
+  if(t.size_b==null)return{label:'NO DATA',why:'The last refresh ('+asOf+') could not read the market size.'};
+  const partial=[t.chg_30d_pct,t.vs_200d_pct,t.from_1y_high_pct,t.cycle_20,t.cycle_40].some(v=>v==null);
+  return{t,asOf,label:'',why:partial?'A dash means the saved history has a gap.':''};
 }
-function updateGateUI(g){
-  if(g&&g.noData){renderGateNoData(g);return;}
-  const{total3,v1w,v2w,t1w,t2w}=g;
-  const isConfirmed=v1w<mcatPrefs.floor&&v2w<mcatPrefs.floor;
-  const isOpen=v1w<mcatPrefs.watch&&v2w<mcatPrefs.watch;
-  const isWarnShort=v1w>mcatPrefs.extended||v2w>mcatPrefs.extended;
-  currentGate={v1w,v2w,t1w,t2w,isOpen:isOpen||isConfirmed,isWarn:isWarnShort};
-
-  document.getElementById('gate-led').className='gate-led '+(isConfirmed?'open':isOpen?'open':isWarnShort?'warning':'closed');
-  const st=document.getElementById('gate-status-text');
-  const stepNote = ' <span style="font-size:13px;color:#b0b0bc;font-family:\'Space Mono\',monospace;letter-spacing:0.5px;margin-left:18px;">(step 1 of 3 · see GUIDE for details)</span>';
-  if(isConfirmed){st.innerHTML='✓✓ IN BUY ZONE'+stepNote;st.style.color='var(--green)';}
-  else if(isOpen){st.innerHTML='✓ IN BUY ZONE'+stepNote;st.style.color='#4ade80';}
-  else if(isWarnShort){st.innerHTML='OVERHEATED'+stepNote;st.style.color='var(--red)';}
-  else{st.innerHTML='NOT YET — WAITING FOR BUY ZONE'+stepNote;st.style.color='var(--amber)';}
-
-  document.getElementById('gate-1w').textContent=v1w.toFixed(1);
-  document.getElementById('gate-2w').textContent=v2w.toFixed(1);
-  document.getElementById('gate-1w-trend').innerHTML=`<span class="${t1w==='up'?'up':'dn'}">${t1w==='up'?'↑':'↓'}</span>`;
-  document.getElementById('gate-2w-trend').innerHTML=`<span class="${t2w==='up'?'up':'dn'}">${t2w==='up'?'↑':'↓'}</span>`;
-
-  const[cls1w,lbl1w]=subLabel(v1w);
-  const[cls2w,lbl2w]=subLabel(v2w);
-  const s1=document.getElementById('gate-1w-sub'),s2=document.getElementById('gate-2w-sub');
-  s1.className='reading-sub '+cls1w;s1.textContent=lbl1w;
-  s2.className='reading-sub '+cls2w;s2.textContent=lbl2w;
-  if(total3)document.getElementById('gate-t3').textContent='$'+(total3/1e9).toFixed(0)+'B';
-
-  let desc='';
-  const fl=mcatPrefs.floor, wt=mcatPrefs.watch, ex=mcatPrefs.extended;
-  if(isConfirmed) desc=`The altcoin market is at the deepest point in its cycle — this is the highest conviction buy window. In July 2024, a similar setup preceded a +100% altcoin market cap move. · Technical: 1W (${v1w.toFixed(1)}) and 2W (${v2w.toFixed(1)}) both confirmed below ${fl}.`;
-  else if(isOpen) desc=`The buy zone is active — both indicators are below ${wt}. Good window to start building positions. Watching for deeper confirmation below ${fl}. · Technical: 1W (${v1w.toFixed(1)}) and 2W (${v2w.toFixed(1)}) both below ${wt}.`;
-  else if(isWarnShort) desc=`⚠️ The market is overheated — not a buying zone. Consider taking profits or hedging. · Technical: 1W (${v1w.toFixed(1)}) or 2W (${v2w.toFixed(1)}) above ${ex}.`;
-  else desc=`Nothing actionable right now — the market hasn't reached the buy zone yet. · Technical: 1W at ${v1w.toFixed(1)}, 2W at ${v2w.toFixed(1)}. Gate opens when both drop below ${wt}, confirmed below ${fl}.`;
-  document.getElementById('gate-desc').innerHTML=desc.replace(' · Technical:','<br><span style="color:#b0b0bc;font-family:Space Mono,monospace;font-size:11px">Technical:') + (desc.includes('Technical:') ? '</span>' : '');
-  document.getElementById('gate-updated').textContent='Updated '+new Date().toLocaleTimeString();
-  // Update all card L1 pills
-  const _pc=isConfirmed?'open':isOpen?'open':isWarnShort?'warn':'monitoring';
-  const _pt=isConfirmed?'✓✓ IN BUY ZONE':isOpen?'✓ IN BUY ZONE':isWarnShort?'OVERHEATED':'NOT YET';
-  document.querySelectorAll('[id^="l1-"]').forEach(el=>{
-    el.className='l1-gate-pill '+_pc;
-    el.textContent=_pt;
-  });
-  // Update context strip
+function total3CycleText(){
+  const t=readTotal3().t;
+  return t&&t.cycle_20!=null&&t.cycle_40!=null?'20-DAY '+t.cycle_20.toFixed(0)+' · 40-DAY '+t.cycle_40.toFixed(0)+' (0 TO 100)':'NO DATA';
+}
+function drawTotal3(loading){
+  const r=loading?{label:'LOADING',why:''}:readTotal3(),t=r.t||{};
+  const set=(id,v)=>{document.getElementById(id).textContent=v;};
+  const pct=v=>v==null?'--':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
+  set('t3-size',t.size_b==null?'--':t.size_b>=1000?'$'+(t.size_b/1000).toFixed(2)+'T':'$'+t.size_b.toFixed(0)+'B');
+  set('t3-30d',pct(t.chg_30d_pct));
+  set('t3-200d',pct(t.vs_200d_pct));
+  set('t3-1y',pct(t.from_1y_high_pct));
+  set('t3-cycle',t.cycle_20==null||t.cycle_40==null?'--':t.cycle_20.toFixed(0)+' / '+t.cycle_40.toFixed(0));
+  set('t3-label',r.label);
+  set('t3-why',r.why);
+  set('t3-asof',r.asOf?'as of '+r.asOf:'');
+  if(document.getElementById('t3-wave'))set('t3-wave',total3CycleText());
+}
+function updateTotal3Panel(loading){
+  drawTotal3(loading);
+  // Re-check the age every 10 minutes, so a tab left open never shows old numbers as current
+  if(!loading&&!window._t3Timer)window._t3Timer=setInterval(()=>drawTotal3(),600000);
   if (typeof updateContextStrip === 'function') updateContextStrip();
   if (typeof ctxTooltipInit === 'function') ctxTooltipInit();
 }
@@ -3916,30 +3843,6 @@ async function fetchCGHistory(cgId,days=500){
   const r=await fetch(cgUrl(`/coins/${cgId}/market_chart?vs_currency=usd&days=${days}&interval=daily`),{headers:cgHeaders()});
   if(!r.ok)throw new Error('CG hist '+cgId+' '+r.status);
   return (await r.json()).prices.map(p=>p[1]);
-}
-async function fetchCGGlobal(){
-  const r=await fetch(cgUrl('/global'),{headers:cgHeaders()});
-  if(!r.ok)throw new Error('CG global '+r.status);
-  return (await r.json()).data;
-}
-async function computeTotal3Gate(){
-  const g=await fetchCGGlobal();
-  const total=g.total_market_cap.usd;
-  const t3=total-total*g.market_cap_percentage.btc/100-total*g.market_cap_percentage.eth/100;
-  const closes=TOTAL3_SEED.map(d=>d.total3);
-  const today=new Date().toISOString().slice(0,10);
-  // The formula treats the stored history as daily and unbroken up to today.
-  // If it ends more than TOTAL3_MAX_GAP_DAYS before today, no reading can be trusted.
-  const TOTAL3_MAX_GAP_DAYS=2;
-  const lastSeed=TOTAL3_SEED[TOTAL3_SEED.length-1].date_str;
-  const gapDays=Math.round((Date.parse(today)-Date.parse(lastSeed))/86400000);
-  if(!(gapDays<=TOTAL3_MAX_GAP_DAYS))return{noData:true,reason:'stale',lastDate:lastSeed,total3:t3};
-  if(TOTAL3_SEED[TOTAL3_SEED.length-1].date_str!==today)closes.push(t3);
-  else closes[closes.length-1]=t3;
-  const n1w=normRolling(calcDPO(closes,20));
-  const n2w=normRolling(calcDPO(closes,40));
-  return{total3:t3,v1w:Math.round(n1w[n1w.length-1]*10)/10,v2w:Math.round(n2w[n2w.length-1]*10)/10,
-    t1w:trend(n1w),t2w:trend(n2w)};
 }
 
 // ── DRAG & DROP ──
@@ -4744,10 +4647,6 @@ async function refreshAll(silent=false){
   ico.classList.add('spinning');dot.className='status-dot fetching';stxt.textContent='Fetching...';
   let errors=0,updated=0,failedAssets=[];
 
-  try{const g=await computeTotal3Gate();updateGateUI(g);}
-  catch(ex){console.warn('TOTAL3:',ex.message);errors++;
-    updateGateUI({noData:true,reason:'fetch'});}
-
   if(PROXY_URL){
     // ── FULL HISTORICAL MODE (proxy available) ──
     for(const[ticker,cgId]of Object.entries(CG_IDS)){
@@ -4841,6 +4740,7 @@ async function refreshAll(silent=false){
 
   // ── Fetch macro data from pipeline (KV) ──
   await fetchPipelineData();
+  updateTotal3Panel();
   if(MQS_STATE.dataSource === 'LIVE') updated = Math.max(updated, 1);
 
   ico.classList.remove('spinning');
@@ -5055,7 +4955,6 @@ function buildWaveRowHTML(tf, val, trend, opts={}){
 
 function renderWavePanel(ticker, a){
   const l2=a.l2, l3=a.l3;
-  const g=currentGate;
   const v1w=l2['1w'].val,t1w=l2['1w'].trend;
   const v2w=l2['2w'].val,t2w=l2['2w'].trend;
   const v4h=l3['4h'].val,t4h=l3['4h'].trend;
@@ -5074,13 +4973,8 @@ function renderWavePanel(ticker, a){
   html+=buildWaveRowHTML('8h',v8h,t8h);
   html+=buildWaveRowHTML('12h',v12h,t12h);
   html+='<div class="wave-divider"></div>';
-  html+='<div class="wave-section-label">MARKET CYCLE · TOTAL3</div>';
-  if(g.noData){
-    html+='<div class="wave-section-label">'+(g.reason==='loading'?'LOADING':'NO DATA')+'</div>';
-  }else{
-    html+=buildWaveRowHTML('1w',g.v1w,g.t1w,{isCycle:true});
-    html+=buildWaveRowHTML('2w',g.v2w,g.t2w,{isCycle:true});
-  }
+  html+='<div class="wave-section-label">ALTCOIN MARKET CYCLE · TOTAL3 · BACKGROUND ONLY</div>';
+  html+='<div class="wave-section-label" id="t3-wave">'+total3CycleText()+'</div>';
 
   document.getElementById('an-wave-grid').innerHTML=html;
 }
@@ -6094,7 +5988,7 @@ window.addEventListener('load',async()=>{
   await loadClaudeCache();
   renderAll();
   updateSectionHeaders();
-  updateGateUI({noData:true,reason:'loading'});
+  updateTotal3Panel(true);
   updateMqsDisplay();  // Wire MQS_STATE → all 5 display surfaces
   await refreshAll(false);
 });
