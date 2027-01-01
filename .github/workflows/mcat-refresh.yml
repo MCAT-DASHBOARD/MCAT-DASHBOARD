@@ -32,6 +32,7 @@ jobs:
           CF_KV_NAMESPACE: ${{ secrets.CF_KV_NAMESPACE }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           BGEOMETRICS_API_KEY: ${{ secrets.BGEOMETRICS_API_KEY }}
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
         run: python mcat_refresh.py
 
       - name: Upload output as artifact
