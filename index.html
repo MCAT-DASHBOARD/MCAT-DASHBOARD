@@ -4742,7 +4742,7 @@ async function refreshAll(silent=false){
   const dot=document.getElementById('status-dot');
   const stxt=document.getElementById('status-text');
   ico.classList.add('spinning');dot.className='status-dot fetching';stxt.textContent='Fetching...';
-  let errors=0,updated=0;
+  let errors=0,updated=0,failedAssets=[];
 
   try{const g=await computeTotal3Gate();updateGateUI(g);}
   catch(ex){console.warn('TOTAL3:',ex.message);errors++;
@@ -4750,7 +4750,6 @@ async function refreshAll(silent=false){
 
   if(PROXY_URL){
     // ── FULL HISTORICAL MODE (proxy available) ──
-    let failedAssets=[];
     for(const[ticker,cgId]of Object.entries(CG_IDS)){
       try{
         stxt.textContent='Fetching '+ticker+'...';
