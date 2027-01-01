@@ -1042,6 +1042,15 @@ DEFAULT_STATE = {
 }
 
 
+# The UTC date on which this run started. A run that starts at 23:58 finishes after
+# midnight; its readings still belong to the day it started.
+RUN_DATE = None
+
+
+def run_today():
+    return RUN_DATE or date.today()
+
+
 def detect_signal(asset_state, dpo20_today, dpo40_today, current_price=None):
     """
     V6 C3: Signal detection using percentile rank normalization.
@@ -1060,19 +1069,19 @@ def detect_signal(asset_state, dpo20_today, dpo40_today, current_price=None):
                       and dpo20_today < THRESHOLD and dpo40_today < THRESHOLD)
         if both_below:
             # Fix O: one increment per calendar day, at any run cadence
-            if asset_state.get('cluster_last_date') != date.today().isoformat():
+            if asset_state.get('cluster_last_date') != run_today().isoformat():
                 asset_state['cluster_days'] = asset_state.get('cluster_days', 0) + 1
-                asset_state['cluster_last_date'] = date.today().isoformat()
+                asset_state['cluster_last_date'] = run_today().isoformat()
         else:
             asset_state['cluster_days'] = 0
             asset_state['cluster_last_date'] = None
         if asset_state.get('signal_active') and asset_state.get('signal_date'):
-            asset_state['signal_days_ago'] = (date.today() - date.fromisoformat(asset_state['signal_date'])).days
+            asset_state['signal_days_ago'] = (run_today() - date.fromisoformat(asset_state['signal_date'])).days
         return asset_state
 
     both_below = (dpo20_today is not None and dpo40_today is not None
                   and dpo20_today < THRESHOLD and dpo40_today < THRESHOLD)
-    today = date.today()
+    today = run_today()
 
     if both_below:
         # Fix O (2026-06-11): date-aware cluster — increments at most once per
@@ -1088,6 +1097,8 @@ def detect_signal(asset_state, dpo20_today, dpo40_today, current_price=None):
             if last_signal:
                 days_since = (today - date.fromisoformat(last_signal)).days
                 if days_since < COOLDOWN_DAYS:
+                    if asset_state.get('signal_active'):
+                        asset_state['signal_days_ago'] = days_since
                     return asset_state
 
             if not asset_state.get('signal_active'):
@@ -1132,7 +1143,7 @@ def check_right_translation(asset_state, dpo20_today):
         day5_value = asset_state.get('dpo20_at_day5')
         if day5_value is not None:
             asset_state['right_translation'] = (dpo20_today > day5_value)
-            asset_state['rt_check_date'] = date.today().isoformat()
+            asset_state['rt_check_date'] = run_today().isoformat()
 
     return asset_state
 
@@ -1227,7 +1238,7 @@ def update_exit_level(asset_state, dpo20_today, dpo40_today, symbol, current_pri
     peak = asset_state.get('peak_dpo40') or 0
     if d40 > peak:
         asset_state['peak_dpo40'] = d40
-        asset_state['peak_dpo40_date'] = date.today().isoformat()
+        asset_state['peak_dpo40_date'] = run_today().isoformat()
 
     # Stage 1: Check for OVERHEATED state transition
     # EITHER DPO exceeding 90th percentile triggers the flag
@@ -1315,7 +1326,7 @@ def log_signal_events(state, pre, dpo20_pct, dpo40_pct, current_price=None):
     *episodes* independent of signals — deflation is measurable on any
     asset, positioned or not (e.g. XLM June 2026).
     """
-    today = date.today().isoformat()
+    today = date.today().isoformat()   # the clock, not run_today(): the alert step compares it with the day of publishing
     log = state.setdefault('event_log', [])
     d20 = _h_clean(dpo20_pct)
     d40 = _h_clean(dpo40_pct)
@@ -1757,7 +1768,9 @@ def save_states(states, tries=3, wait=20):
 
 def run_pipeline(local_mode=False):
     """Run the full data refresh pipeline."""
+    global RUN_DATE
     now = datetime.now(timezone.utc)
+    RUN_DATE = now.date()
     print(f"\n{'='*60}")
     print(f"  MCAT Data Refresh Pipeline")
     print(f"  {now.strftime('%Y-%m-%d %H:%M:%S UTC')}")
