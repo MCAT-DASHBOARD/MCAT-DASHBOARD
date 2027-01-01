@@ -1041,13 +1041,6 @@ DEFAULT_STATE = {
     're_entry_state': 'ELIGIBLE',  # V6 C5: ELIGIBLE | BLOCKED | RESET_PENDING
 }
 
-BOOTSTRAP = {
-    'BTC':  {'signal_active': True, 'signal_date': '2026-02-13', 'cycle_phase': 'EARLY_SIGNAL'},
-    'ETH':  {'signal_active': True, 'signal_date': '2026-02-06', 'cycle_phase': 'EARLY_SIGNAL'},
-    'XRP':  {'signal_active': True, 'signal_date': '2026-02-06', 'cycle_phase': 'EARLY_SIGNAL'},
-    'XLM':  {'signal_active': True, 'signal_date': '2026-01-01', 'cycle_phase': 'ACCUMULATION'},
-}
-
 
 def detect_signal(asset_state, dpo20_today, dpo40_today, current_price=None):
     """
@@ -1466,10 +1459,10 @@ def process_asset_automation(symbol, dpo7_minmax, dpo20_minmax, dpo40_minmax,
     V6: Run full automation pipeline for one asset. ORDER MATTERS.
     Now receives BOTH normalizations. Uses percentile rank for logic,
     min/max for backward-compatible display fields.
-    prev_state comes from KV read; None triggers bootstrap/default.
+    prev_state comes from KV read; None (a coin never seen before) starts from DEFAULT_STATE.
     """
     if prev_state is None:
-        state = {**DEFAULT_STATE, **BOOTSTRAP.get(symbol, {})}
+        state = {**DEFAULT_STATE}
     else:
         state = prev_state
 
@@ -1723,6 +1716,41 @@ def write_kv_key(key, data):
         return False
 
 
+class MemoryUnavailable(Exception):
+    """The stored signal states could not be read or saved. The run must stop."""
+
+
+def looks_like_states(states):
+    """True if this is a dictionary holding a state for more than half of the tracked coins."""
+    return isinstance(states, dict) and 2 * sum(isinstance(states.get(t), dict) for t in CG_IDS) > len(CG_IDS)
+
+
+def read_states(tries=3, wait=20):
+    """Read the stored signal states. A failed, empty or wrong read is never taken for a
+    first run: after `tries` attempts it raises, before the states or the page data are
+    written. (On 2026-09-19 one failed read restarted all 15 coins from old starting values.)"""
+    for attempt in range(1, tries + 1):
+        states = read_kv_key(KV_KEY_STATES)
+        if looks_like_states(states):
+            return states
+        print(f"    ⚠️ Signal states not read (try {attempt} of {tries})")
+        if attempt < tries:
+            time.sleep(wait)
+    raise MemoryUnavailable("the stored signal states could not be read, or are incomplete. They and the page data were left as they were.")
+
+
+def save_states(states, tries=3, wait=20):
+    """Save the signal states. If they cannot be saved, the run stops before publishing,
+    so the dashboard never shows a state that the next run will not remember."""
+    for attempt in range(1, tries + 1):
+        if write_kv_key(KV_KEY_STATES, states):
+            return
+        print(f"    ⚠️ Signal states not saved (try {attempt} of {tries})")
+        if attempt < tries:
+            time.sleep(wait)
+    raise MemoryUnavailable("the signal states could not be saved. Nothing was published.")
+
+
 # ═══════════════════════════════════════════════════════════════
 #  MAIN PIPELINE
 # ═══════════════════════════════════════════════════════════════
@@ -1868,7 +1896,9 @@ def run_pipeline(local_mode=False):
     # Read previous asset states from KV (single key)
     prev_states = None
     if not local_mode:
-        prev_states = read_kv_key(KV_KEY_STATES)
+        # If the stored entry is ever truly lost, put it back from "asset_states" in the
+        # last good brain_data.json on GitHub. There is no automatic restart from nothing.
+        prev_states = read_states()
     elif os.path.exists("mcat_asset_states.json"):
         try:
             with open("mcat_asset_states.json") as f:
@@ -1877,7 +1907,7 @@ def run_pipeline(local_mode=False):
             prev_states = None
 
     if prev_states is None:
-        print("    No previous states found — using bootstrap/defaults (first run)")
+        print("    No previous states — starting every coin from the defaults (local test only)")
 
     asset_states = {}
     for ticker in CG_IDS:
@@ -1920,8 +1950,10 @@ def run_pipeline(local_mode=False):
                 dpo40_str = f"{dpo40_pct_today:.1f}" if dpo40_pct_today is not None else "?"
                 print(f"    {ticker}: PC20={dpo20_pct_today:.1f}, PC40={dpo40_str}, trend={trend_1w_val}/{trend_2w_val}")
 
-        # Get previous state for this asset (None on first run triggers bootstrap)
+        # Get previous state for this asset (None for a coin never seen before)
         prev = prev_states.get(ticker) if prev_states else None
+        if prev_states and prev is None:
+            print(f"    ⚠️ {ticker}: no stored state, starting from the defaults (expected only for a newly added coin)")
 
         # FALLBACK: If fetch failed, carry forward yesterday's DPO values
         fetch_failed = (dpo7 is None)
@@ -2008,7 +2040,7 @@ def run_pipeline(local_mode=False):
 
     # Write asset states to KV
     if not local_mode:
-        write_kv_key(KV_KEY_STATES, asset_states)
+        save_states(asset_states)
     with open("mcat_asset_states.json", "w") as f:
         json.dump(asset_states, f, indent=2, cls=NumpyEncoder)
 
@@ -2071,4 +2103,8 @@ def run_pipeline(local_mode=False):
 
 if __name__ == "__main__":
     local = "--local" in sys.argv
-    run_pipeline(local_mode=local)
+    try:
+        run_pipeline(local_mode=local)
+    except MemoryUnavailable as e:
+        print(f"\n❌ RUN STOPPED: {e}")
+        sys.exit(1)   # a failed run is not published; the last good data stays
