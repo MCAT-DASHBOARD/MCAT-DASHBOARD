@@ -292,6 +292,7 @@ header{padding:14px 24px;background:var(--bg2);border-bottom:1px solid var(--bor
 .l1-gate-pill.open{background:rgba(0,221,136,0.15);color:var(--green);border:1px solid rgba(0,221,136,0.3);}
 .l1-gate-pill.warn{background:rgba(255,80,80,0.12);color:var(--red);border:1px solid rgba(255,80,80,0.25);}
 .l1-gate-pill.monitoring{background:rgba(255,170,0,0.12);color:var(--amber);border:1px solid rgba(255,170,0,0.25);}
+.l1-gate-pill.nodata{background:rgba(136,136,136,0.12);color:var(--sub);border:1px solid rgba(136,136,136,0.25);}
 .l1-vals{display:flex;gap:8px;color:var(--sub);}
 .l1-val-item{display:flex;align-items:center;gap:3px;}
 .l1-tf{font-size:9px;color:#b0b0bc;}
@@ -2380,7 +2381,7 @@ const TIER_GRID = {REFERENCE:'ref-grid', CORE:'core-grid', TIER1:'t1-grid', TIER
 let liveData = {};
 let hotAssets = [];
 let hiddenAssets = [];
-let currentGate = {v1w:50,v2w:50,t1w:'down',t2w:'down',isOpen:false,isWarn:false};
+let currentGate = {noData:true,reason:'loading',lastDate:null,v1w:null,v2w:null,t1w:null,t2w:null,isOpen:false,isWarn:false};
 
 // Init liveData from seed
 function initFromSeed(){
@@ -3487,6 +3488,11 @@ function toggleEditPopup(ticker){
 
 function buildL1Strip(){
   const g=currentGate;
+  if(g.noData)return`<span class="l1-gate-pill nodata">${g.reason==='loading'?'LOADING':'NO DATA'}</span>
+  <div class="l1-vals">
+    <div class="l1-val-item"><span class="l1-tf">1W</span><span>--</span></div>
+    <div class="l1-val-item"><span class="l1-tf">2W</span><span>--</span></div>
+  </div>`;
   const isConfirmed=g.isConfirmed;
   const isOpen=g.isOpen;
   const isWarn=g.isWarn;
@@ -3575,8 +3581,8 @@ function buildCard(ticker,isHot=false){
 
   // L1 gate pill for card header
   const g=currentGate;
-  const l1PillCls=g.isConfirmed?'open':g.isOpen?'open':g.isWarn?'warn':'monitoring';
-  const l1PillTxt=g.isConfirmed?'✓✓ IN BUY ZONE':g.isOpen?'✓ IN BUY ZONE':g.isWarn?'OVERHEATED':'NOT YET';
+  const l1PillCls=g.noData?'nodata':g.isConfirmed?'open':g.isOpen?'open':g.isWarn?'warn':'monitoring';
+  const l1PillTxt=g.noData?(g.reason==='loading'?'LOADING':'NO DATA'):g.isConfirmed?'✓✓ IN BUY ZONE':g.isOpen?'✓ IN BUY ZONE':g.isWarn?'OVERHEATED':'NOT YET';
 
   const TIER_STYLES={
     REFERENCE:{color:'var(--sub)',   bg:'rgba(122,112,96,0.12)'},
@@ -3825,7 +3831,34 @@ function renderAll(){
 }
 
 // ── GATE UI ──
+// ── LAYER 1 NO-DATA STATE (gate work order, January 2027) ──
+// The gate never shows a reading that did not come from current data.
+// reason: 'loading' (page start) | 'fetch' (data call failed) | 'stale' (Total3 history too old)
+function renderGateNoData(g){
+  const reason=g.reason||'loading';
+  const label=reason==='loading'?'LOADING':'NO DATA';
+  currentGate={noData:true,reason,lastDate:g.lastDate||null,v1w:null,v2w:null,t1w:null,t2w:null,isOpen:false,isWarn:false};
+  document.getElementById('gate-led').className='gate-led closed';
+  const st=document.getElementById('gate-status-text');
+  st.textContent=reason==='loading'?'Loading...':'NO DATA';
+  st.style.color=reason==='loading'?'var(--amber)':'var(--sub)';
+  ['gate-1w','gate-2w','gate-1w-trend','gate-2w-trend'].forEach(id=>{document.getElementById(id).textContent='--';});
+  ['gate-1w-sub','gate-2w-sub'].forEach(id=>{const el=document.getElementById(id);el.className='reading-sub rsub-mid';el.textContent='--';});
+  document.getElementById('gate-t3').textContent=g.total3?'$'+(g.total3/1e9).toFixed(0)+'B':'--';
+  const why=reason==='stale'?'Layer 1 has no current reading. Its Total3 history ends '+g.lastDate+'.'
+    :reason==='fetch'?'Layer 1 has no current reading. The Total3 data call failed.'
+    :'Computing TOTAL3 cycle indicators...';
+  document.getElementById('gate-desc').textContent=why;
+  document.getElementById('gate-updated').textContent=reason==='stale'?'history ends '+g.lastDate:reason==='fetch'?'no data':'';
+  document.querySelectorAll('[id^="l1-"]').forEach(el=>{
+    el.className='l1-gate-pill nodata';
+    el.textContent=label;
+  });
+  if (typeof updateContextStrip === 'function') updateContextStrip();
+  if (typeof ctxTooltipInit === 'function') ctxTooltipInit();
+}
 function updateGateUI(g){
+  if(g&&g.noData){renderGateNoData(g);return;}
   const{total3,v1w,v2w,t1w,t2w}=g;
   const isConfirmed=v1w<mcatPrefs.floor&&v2w<mcatPrefs.floor;
   const isOpen=v1w<mcatPrefs.watch&&v2w<mcatPrefs.watch;
@@ -3895,6 +3928,12 @@ async function computeTotal3Gate(){
   const t3=total-total*g.market_cap_percentage.btc/100-total*g.market_cap_percentage.eth/100;
   const closes=TOTAL3_SEED.map(d=>d.total3);
   const today=new Date().toISOString().slice(0,10);
+  // The formula treats the stored history as daily and unbroken up to today.
+  // If it ends more than TOTAL3_MAX_GAP_DAYS before today, no reading can be trusted.
+  const TOTAL3_MAX_GAP_DAYS=2;
+  const lastSeed=TOTAL3_SEED[TOTAL3_SEED.length-1].date_str;
+  const gapDays=Math.round((Date.parse(today)-Date.parse(lastSeed))/86400000);
+  if(!(gapDays<=TOTAL3_MAX_GAP_DAYS))return{noData:true,reason:'stale',lastDate:lastSeed,total3:t3};
   if(TOTAL3_SEED[TOTAL3_SEED.length-1].date_str!==today)closes.push(t3);
   else closes[closes.length-1]=t3;
   const n1w=normRolling(calcDPO(closes,20));
@@ -4707,7 +4746,7 @@ async function refreshAll(silent=false){
 
   try{const g=await computeTotal3Gate();updateGateUI(g);}
   catch(ex){console.warn('TOTAL3:',ex.message);errors++;
-    updateGateUI({total3:null,v1w:21.3,v2w:22.1,t1w:'down',t2w:'down'});}
+    updateGateUI({noData:true,reason:'fetch'});}
 
   if(PROXY_URL){
     // ── FULL HISTORICAL MODE (proxy available) ──
@@ -5037,8 +5076,12 @@ function renderWavePanel(ticker, a){
   html+=buildWaveRowHTML('12h',v12h,t12h);
   html+='<div class="wave-divider"></div>';
   html+='<div class="wave-section-label">MARKET CYCLE · TOTAL3</div>';
-  html+=buildWaveRowHTML('1w',g.v1w,g.t1w,{isCycle:true});
-  html+=buildWaveRowHTML('2w',g.v2w,g.t2w,{isCycle:true});
+  if(g.noData){
+    html+='<div class="wave-section-label">'+(g.reason==='loading'?'LOADING':'NO DATA')+'</div>';
+  }else{
+    html+=buildWaveRowHTML('1w',g.v1w,g.t1w,{isCycle:true});
+    html+=buildWaveRowHTML('2w',g.v2w,g.t2w,{isCycle:true});
+  }
 
   document.getElementById('an-wave-grid').innerHTML=html;
 }
@@ -6052,7 +6095,7 @@ window.addEventListener('load',async()=>{
   await loadClaudeCache();
   renderAll();
   updateSectionHeaders();
-  updateGateUI({total3:811722971449,v1w:21.3,v2w:22.1,t1w:'down',t2w:'down'});
+  updateGateUI({noData:true,reason:'loading'});
   updateMqsDisplay();  // Wire MQS_STATE → all 5 display surfaces
   await refreshAll(false);
 });
