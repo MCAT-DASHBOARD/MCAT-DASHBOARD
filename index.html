@@ -2230,16 +2230,16 @@ const ASSET_FLAGS = {
 const BACKTEST_STATS = {
   BTC:  { n:37, hitRate:75, ev90d:29.4, evCC:52.5, hitCC:91, evFirstDay:26.3,
            pctOH:97, era:'Post-2022: +20.8% (90d hold), +43.5% (CC exit)',
-           note:'Tends to continue past initial overheated reading' },
+           note:null },
   ETH:  { n:29, hitRate:71, ev90d:26.7, evCC:300.9, hitCC:83, evFirstDay:13.7,
            pctOH:90, era:'Post-2022: -1.4% (90d hold), +8.5% (CC exit)',
            note:null },
   XRP:  { n:26, hitRate:61, ev90d:178.9, evCC:123.7, hitCC:50, evFirstDay:null,
            pctOH:46, era:'54% of signals never reach overheated',
-           note:'When OH is reached, taking profits is especially important' },
+           note:null },
   XLM:  { n:33, hitRate:61, ev90d:209.7, evCC:554.0, hitCC:85, evFirstDay:null,
            pctOH:45, era:'55% of signals never reach overheated',
-           note:'When OH is reached, taking profits is especially important' },
+           note:null },
   DOGE: { n:46, hitRate:57, ev90d:46.6, evCC:273.4, hitCC:73, evFirstDay:null,
            pctOH:89, era:'Full history',
            note:null },
@@ -2251,7 +2251,7 @@ const BACKTEST_STATS = {
            note:null },
   HBAR: { n:25, hitRate:42, ev90d:-0.4, evCC:157.7, hitCC:92, evFirstDay:null,
            pctOH:64, era:'90d hold is NEGATIVE — exit framework essential',
-           note:'Rapid decay after peaks — act promptly at overheated' },
+           note:null },
   BNB:  { n:22, hitRate:62, ev90d:25.3, evCC:60.2, hitCC:78, evFirstDay:null,
            pctOH:82, era:'Full history',
            note:null },
@@ -6168,7 +6168,7 @@ For TAKE PROFITS: Accumulation = "bottom was real, core position intact." Swing 
 
 When analyzing a specific asset in the portfolio context, use these behavioral notes:
 
-**BTC:** Historically most reliable (97% OH all-history, 91% CC hit). Post-2022 ev90d +20.8% (recent regime, smaller sample than all-history). Slow decay — holdable through exit framework. BUT: walk-forward only 1/4 OH exits. DPO compression means the system can miss major capitulation events (missed COVID crash by 1.6 DPO points). DCA improvement: 3.5pp (lowest — BTC signals are already well-timed).
+**BTC:** Historically most reliable (97% OH all-history, 91% CC hit). Post-2022 ev90d +20.8% (recent regime, smaller sample than all-history). BUT: walk-forward only 1/4 OH exits. DPO compression means the system can miss major capitulation events (missed COVID crash by 1.6 DPO points). DCA improvement: 3.5pp (lowest — BTC signals are already well-timed).
 
 **ETH:** ALL-HISTORY evCC OF +300.9% IS MISLEADING — post-2022 CC is only +8.5%. Post-2022 ev90d is NEGATIVE (-1.4%). Best modern exit: Sell@80 (+15.8%). RED signals outperformed AMBER in walk-forward (n=3 RED, n=3 AMBER). RT was 2/2 in walk-forward confirmed (n=2). All 3 Rule 6 AMBER signals showed declining returns (+85.7%, -17.5%, -40.3%, n=3).
 
@@ -6176,13 +6176,13 @@ When analyzing a specific asset in the portfolio context, use these behavioral n
 
 **XLM:** ACCUMULATION ONLY — swing trading unreliable in walk-forward. 55% never reach OH (all-history). Walk-forward 0/3 (n=3). All-history ev90d +209.7% is MISLEADING — post-2022 is +3.7%. RT showed zero discrimination in walk-forward (n=3). All 3 walk-forward signals lost across the tiers they fired in. Valid as accumulation zone identifier (82% recovery) but do NOT recommend swing trades.
 
-**DOGE:** High variance — one +116.2% winner offset three losses. Post-2022 ev90d +30.0% (recent regime, smaller sample than all-history). Holdable through peaks (62% continuation). Rule 4 produced the winner; both Rule 6 signals lost.
+**DOGE:** High variance — one +116.2% winner offset three losses. Post-2022 ev90d +30.0% (recent regime, smaller sample than all-history). Rule 4 produced the winner; both Rule 6 signals lost.
 
-**QNT:** Walk-forward 4/5 hit (n=5), +$5,253 profit — highest single-asset P&L in walk-forward. Post-2022 evCC +50.2% (highest in cohort, recent regime, smaller sample than all-history). RT was 3/3 in walk-forward (n=3 confirmed). Fired in all three MQS tiers. Fast post-OH reversal (32% continuation in walk-forward) — historically take profits quickly. Silent since Nov 2022 — possible normalization compression beginning.
+**QNT:** Walk-forward 4/5 hit (n=5), +$5,253 profit — highest single-asset P&L in walk-forward. Post-2022 evCC +50.2% (highest in cohort, recent regime, smaller sample than all-history). RT was 3/3 in walk-forward (n=3 confirmed). Fired in all three MQS tiers. Silent since Nov 2022 — possible normalization compression beginning.
 
-**HBAR:** Walk-forward 0/5 (n=5), -$5,668 loss. ev90d is NEGATIVE both all-history (-0.4%) and post-2022 (-3.8%). 0% post-OH continuation in walk-forward (n=5) — has never continued rising after DPO>90th pct in observed history. RT showed zero discrimination in walk-forward (n=5). Walk-forward signals lost across every tier and rule combination they fired in. Exit framework transforms -0.4% into +157.7% CC historically, but framework fired 0 times in walk-forward. DCA improvement: 5.2pp (largest in cohort).
+**HBAR:** Walk-forward 0/5 (n=5), -$5,668 loss. ev90d is NEGATIVE both all-history (-0.4%) and post-2022 (-3.8%). RT showed zero discrimination in walk-forward (n=5). Walk-forward signals lost across every tier and rule combination they fired in. Exit framework transforms -0.4% into +157.7% CC historically, but framework fired 0 times in walk-forward. DCA improvement: 5.2pp (largest in cohort).
 
-**BNB:** Thinnest walk-forward profile (n=2 signals). Post-2022 ev90d +11.2% (recent regime, very small sample). TP exit outperformed CC in walk-forward (unusual). 25% post-OH continuation — historically fast decay. 4.5-year signal drought may indicate compression starting. DCA improvement: 3.5pp.
+**BNB:** Thinnest walk-forward profile (n=2 signals). Post-2022 ev90d +11.2% (recent regime, very small sample). TP exit outperformed CC in walk-forward (unusual). 4.5-year signal drought may indicate compression starting. DCA improvement: 3.5pp.
 
 **DASH:** ACCUMULATION ONLY — swing exits unreliable. INVISIBLE TO SYSTEM — zero walk-forward signals due to DPO compression from extreme 2014-2018 cycles. All 23 all-history signals are from earlier eras. Post-2022 ev90d is -13.5%. Only 1 TP exit in simulation (4 of 5 stale). Do NOT recommend swing trades for DASH.
 
@@ -6275,7 +6275,7 @@ If asset is flagged ACCUMULATION ONLY (XLM, DASH), skip the swing perspective an
 
 ## PER-ASSET BEHAVIORAL PROFILES — USE THE ONE MATCHING THE ASSET BEING ANALYZED
 
-**BTC:** Post-2022 ev90d +20.8%, evCC +43.5% (recent regime, smaller sample than all-history). 97% OH all-history but only 25% in walk-forward. Slow decay (64% continuation after OH) — holdable. RT: no confirmed signals in walk-forward, cannot assess. DPO compression confirmed — missed COVID crash. DCA improvement: 3.5pp.
+**BTC:** Post-2022 ev90d +20.8%, evCC +43.5% (recent regime, smaller sample than all-history). 97% OH all-history but only 25% in walk-forward. RT: no confirmed signals in walk-forward, cannot assess. DPO compression confirmed — missed COVID crash. DCA improvement: 3.5pp.
 
 **ETH:** Post-2022 ev90d NEGATIVE (-1.4%), evCC only +8.5%. All-history +300.9% CC is misleading (2016-17 skew). Best modern exit: Sell@80 (+15.8%). RT was 2/2 in walk-forward confirmed (n=2). RED outperformed AMBER in walk-forward (n=3 each). Rule 6 AMBER signals (n=3) showed declining returns.
 
@@ -6283,13 +6283,13 @@ If asset is flagged ACCUMULATION ONLY (XLM, DASH), skip the swing perspective an
 
 **XLM:** ACCUMULATION ONLY. Post-2022 ev90d +3.7% (near zero). Walk-forward 0/3 (n=3). 55% never reach OH (all-history, worst in cohort). RT showed zero discrimination in walk-forward (n=3). Valid accumulation zone identifier (82% recovery) but swing trades unreliable. Do NOT recommend swing exits.
 
-**DOGE:** Post-2022 ev90d +30.0% (recent regime, smaller sample than all-history). High variance — one huge winner offsets losses in walk-forward. 62% continuation after OH — holdable. RT: directionally useful (50% confirmed vs 0% failed).
+**DOGE:** Post-2022 ev90d +30.0% (recent regime, smaller sample than all-history). High variance — one huge winner offsets losses in walk-forward. RT: directionally useful (50% confirmed vs 0% failed).
 
-**QNT:** Post-2022 evCC +50.2% (highest in cohort, smaller sample than all-history). Walk-forward 4/5 hit (n=5), +$5,253. RT was 3/3 in walk-forward (n=3 confirmed). Historically fast post-OH reversal (32% continuation in walk-forward). Silent since Nov 2022.
+**QNT:** Post-2022 evCC +50.2% (highest in cohort, smaller sample than all-history). Walk-forward 4/5 hit (n=5), +$5,253. RT was 3/3 in walk-forward (n=3 confirmed). Silent since Nov 2022.
 
-**HBAR:** ev90d NEGATIVE both eras (-0.4% all-history, -3.8% post-2022). Walk-forward 0/5 (n=5). 0% continuation after OH in walk-forward (n=5). RT showed zero discrimination in walk-forward (n=5). Exit framework historically essential but fired 0 times in walk-forward. DCA improvement: 5.2pp (largest in cohort).
+**HBAR:** ev90d NEGATIVE both eras (-0.4% all-history, -3.8% post-2022). Walk-forward 0/5 (n=5). RT showed zero discrimination in walk-forward (n=5). Exit framework historically essential but fired 0 times in walk-forward. DCA improvement: 5.2pp (largest in cohort).
 
-**BNB:** Post-2022 ev90d +11.2% (recent regime, very small sample). TP outperformed CC in walk-forward (unusual). 25% continuation in walk-forward (n=2 — thin). Only 2 walk-forward signals — thin validation. DCA improvement: 3.5pp.
+**BNB:** Post-2022 ev90d +11.2% (recent regime, very small sample). TP outperformed CC in walk-forward (unusual). Only 2 walk-forward signals — thin validation. DCA improvement: 3.5pp.
 
 **DASH:** ACCUMULATION ONLY. Zero walk-forward signals — DPO compression from 2014-2018 extremes. System structurally cannot see DASH. Post-2022 ev90d -13.5%. Only 1 TP exit in simulation (4 of 5 stale). Do NOT recommend swing trades.
 
@@ -6301,7 +6301,7 @@ If asset is flagged ACCUMULATION ONLY (XLM, DASH), skip the swing perspective an
 4. Pull from the matching asset profile above. If this is ETH, cite the post-2022 numbers and note the all-history EV is misleading. If HBAR, flag the structural failure pattern. If XLM or DASH, flag ACCUMULATION ONLY.
 5. Explain the interplay between current indicators: Hurst + DPO position + RT status + cycle phase + the asset's specific behavioral profile.
 6. Be specific — reference the actual numbers in the data.
-7. Note the asset's post-OH decay rate when discussing exit timing.
+7. Do not claim that a given asset falls or keeps rising after OVERHEATED. Per-asset rates did not hold up (RF-052).
 8. End with one actionable sentence.
 9. Plain English. No markdown formatting. No headers or bullets. Flowing paragraphs.
 10. Keep it under 350 words.`;
@@ -7278,9 +7278,6 @@ function faBuildExitRoadmap(activeAssets) {
     } else if (a.exit_level === 'OVERHEATED') {
       text += `RECOVERY DETECTED — DPO crossed 90th percentile. Signal stays active. `;
       text += `Watch for both DPOs to cool below 60 for take profits exit. `;
-      if (a.ticker === 'HBAR') {
-        text += `HBAR has 0% post-OH continuation — exit promptly when TP fires. `;
-      }
     } else if (a.exit_level === 'STALE_SIGNAL' || a.exit_level === 'STALE') {
       text += `STALE — signal is ${a.signal_days_ago} days old and never reached overheated. Signal expired. `;
     } else {
