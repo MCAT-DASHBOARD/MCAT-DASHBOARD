@@ -71,7 +71,11 @@ CG_IDS = {
 }
 
 CG_BASE = "https://api.coingecko.com/api/v3"
-CG_HEADERS = {"x-cg-demo-api-key": "CG-dJVxAwDLgzBr93UYBNLwqTJZ"}
+# CoinGecko demo key comes from the GitHub secret COINGECKO_API_KEY. Never write the value here: this repo is public.
+CG_API_KEY = os.environ.get("COINGECKO_API_KEY", "").strip()
+if not CG_API_KEY:
+    print("  WARNING: COINGECKO_API_KEY is not set; CoinGecko calls will run without a key")
+CG_HEADERS = {"x-cg-demo-api-key": CG_API_KEY} if CG_API_KEY else {}
 FRED_BASE = "https://api.stlouisfed.org/fred/series/observations"
 
 # KV key names
