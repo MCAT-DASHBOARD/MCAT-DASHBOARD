@@ -415,6 +415,7 @@ def compute_total3(live, stored, now):
     """Pure function, no network. live = Total3 now (US$ billions) or None;
     stored = the KV value or None. Returns (results to publish, KV value to write or None)."""
     out = {"status": "ok", "as_of": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "size_b": None,
+           "chg_1d_pct": None, "chg_7d_pct": None,
            "chg_30d_pct": None, "vs_200d_pct": None, "from_1y_high_pct": None,
            "cycle_20": None, "cycle_40": None}
     if live is None:
@@ -442,15 +443,26 @@ def compute_total3(live, stored, now):
         if pending and 0.9 < live / pending["v"] < 1.1 and now - datetime.fromisoformat(pending["at"]) < timedelta(hours=3):
             return out, None           # same odd value again within 3 hours: keep the first time stamp
         return out, {**stored, "pending": {"at": now.isoformat(), "v": round(live, 3)}}
-    write = None
-    if today not in daily or pending:  # the first reading of each UTC day is kept
-        if confirmed or today not in daily:
-            daily[today] = live
-        cutoff = today - timedelta(days=TOTAL3_KEEP_DAYS)
-        write = {k: v for k, v in stored.items() if k != "pending"}
-        write["daily"] = {d.isoformat(): round(daily[d], 3) for d in sorted(daily) if d > cutoff}
+    if confirmed or today not in daily:  # the first reading of each UTC day is kept
+        daily[today] = live
+    cutoff = today - timedelta(days=TOTAL3_KEEP_DAYS)
+    write = {k: v for k, v in stored.items() if k != "pending"}
+    write["daily"] = {d.isoformat(): round(daily[d], 3) for d in sorted(daily) if d > cutoff}
+    # Every accepted reading of the last 3 days, with its time. The cards show a 24-hour change, so this must too.
+    recent = []
+    for at, v in stored.get("recent") or []:
+        age_h = (now - datetime.fromisoformat(at)).total_seconds() / 3600
+        if 0 < age_h <= 72:
+            recent.append((at, v, age_h))
+    write["recent"] = [[at, v] for at, v, _ in recent][-40:] + [[now.isoformat(), round(live, 3)]]
     out["size_b"] = round(live, 1)
 
+    day_ago = [(abs(age_h - 24), v) for _, v, age_h in recent if 20 <= age_h <= 28]
+    if day_ago:
+        out["chg_1d_pct"] = round((live / min(day_ago)[1] - 1) * 100, 1)
+    w = total3_window(daily, today, 8)
+    if w:
+        out["chg_7d_pct"] = round((live / w[0] - 1) * 100, 1)
     w = total3_window(daily, today, 31)
     if w:
         out["chg_30d_pct"] = round((live / w[0] - 1) * 100, 1)

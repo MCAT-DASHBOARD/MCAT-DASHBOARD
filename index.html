@@ -7,7 +7,7 @@
              script-src 'self' 'unsafe-inline';
              style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
              font-src https://fonts.gstatic.com;
-             connect-src https://mcat-coingecko-proxy.red-darkness-98d8.workers.dev;
+             connect-src 'self' https://mcat-coingecko-proxy.red-darkness-98d8.workers.dev;
              img-src 'self' data:;">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
@@ -1572,21 +1572,6 @@ header{padding:14px 24px;background:var(--bg2);border-bottom:1px solid var(--bor
 
         <div class="pref-row">
           <div>
-            <div class="pref-label">Auto-Refresh Interval</div>
-            <div class="pref-desc">How often to fetch live data when connected.</div>
-          </div>
-          <div class="pref-control">
-            <select class="pref-select" id="pref-refresh" onchange="prefChanged()">
-              <option value="15">15 min</option>
-              <option value="30">30 min</option>
-              <option value="60" selected>60 min</option>
-              <option value="0">Manual only</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="pref-row">
-          <div>
             <div class="pref-label">Signal Date</div>
             <div class="pref-desc">The date the DPO buy signal fired. Used for cycle day calculation. Format: YYYY-MM-DD.</div>
           </div>
@@ -1703,7 +1688,7 @@ header{padding:14px 24px;background:var(--bg2);border-bottom:1px solid var(--bor
           <div class="guide-section">
             <h4 style="color:var(--amber)">LAYER 1 · MARKET CONDITIONS (MQS)</h4>
             <div style="font-size:11px;color:#b0b0bc;margin-bottom:10px;line-height:1.6;">Layer 1 is the Macro Quality Score: GREEN, AMBER or RED. It reads the VIX, Bitcoin and the S&amp;P 500 against their 200-day averages, the yen, and the US money supply. The altcoin market panel is separate background, not a layer.</div>
-            <div class="guide-row"><span class="gk" style="background:rgba(85,153,255,0.12);color:var(--blue)">ALTCOIN MARKET</span><span>All crypto except Bitcoin and Ethereum. Use it when one of your coins moves sharply. If the whole altcoin market moved with it, the cause is probably not that coin. If the coin moved alone, look for its news.<br><span style="color:#b0b0bc;font-size:10px;font-family:'Space Mono',monospace">Technical: Total3 = total crypto market cap − BTC − ETH, from CoinGecko's data feed, saved once a day. CoinGecko's own website shows a size about 7% higher.</span></span></div>
+            <div class="guide-row"><span class="gk" style="background:rgba(85,153,255,0.12);color:var(--blue)">ALTCOIN MARKET</span><span>All crypto except Bitcoin and Ethereum. Use it when one of your coins moves sharply. If the whole altcoin market moved with it, the cause is probably not that coin. If the coin moved alone, look for its news. Compare the 1-day change with the 24-hour change on the card, and the 200-day number with the card's "vs 200MA". The panel is as old as the time at its top right; the cards are live.<br><span style="color:#b0b0bc;font-size:10px;font-family:'Space Mono',monospace">Technical: Total3 = total crypto market cap − BTC − ETH, from CoinGecko's data feed, saved at each refresh. CoinGecko's own website shows a size about 7% higher.</span></span></div>
             <div class="guide-row"><span class="gk" style="background:rgba(255,170,0,0.12);color:var(--amber)">CYCLE</span><span>How the current 20-day and 40-day swings rank in the past 250 days, from 0 (lowest) to 100 (highest). It is not the price level: it can be high while the market is far below its peak. It is not a buy or sell signal. Low readings have not led to better returns (16 cases since 2018).<br><span style="color:#b0b0bc;font-size:10px;font-family:'Space Mono',monospace">Technical: DPO-20 and DPO-40 percentile ranks, same method as the coins. Ref: RF-048.</span></span></div>
             <div class="guide-row"><span class="gk" style="background:rgba(255,255,255,0.06);color:var(--sub)">NO DATA</span><span>The last reading is more than 48 hours old, or could not be made. Old numbers are never shown as current.</span></div>
           </div>
@@ -1749,6 +1734,9 @@ header{padding:14px 24px;background:var(--bg2);border-bottom:1px solid var(--bor
     </button>
   </div>
 </header>
+
+<!-- DATA AGE NOTICE: coin prices loaded 2+ hours ago, or saved signals and macro older than 36 hours -->
+<div id="age-notice" style="display:none;background:rgba(255,170,0,0.10);border-bottom:2px solid rgba(255,170,0,0.35);padding:10px 24px;font-size:12px;font-weight:700;color:var(--amber);font-family:'Space Mono',monospace;"></div>
 
 <!-- DATA WARNING BANNER -->
 <div id="data-warning" style="display:none;background:rgba(255,80,80,0.1);border-bottom:2px solid rgba(255,80,80,0.4);
@@ -1911,6 +1899,11 @@ header{padding:14px 24px;background:var(--bg2);border-bottom:1px solid var(--bor
         <div class="reading-label">SIZE</div>
         <div class="reading-val t3-val" style="color:var(--blue)" id="t3-size">--</div>
         <div class="reading-sub rsub-mid">excl. BTC+ETH</div>
+      </div>
+      <div class="reading">
+        <div class="reading-label">1 DAY / 7 DAYS</div>
+        <div class="reading-val t3-val" id="t3-short">--</div>
+        <div class="reading-sub rsub-mid">up to last refresh</div>
       </div>
       <div class="reading">
         <div class="reading-label">30 DAYS</div>
@@ -3803,8 +3796,8 @@ function readTotal3(){
   if(t.status==='checking')return{label:'NO DATA',why:'The last refresh ('+asOf+') returned a size too far from the one before. A later refresh will settle it.'};
   if(t.status==='no_history')return{label:'NO DATA',why:'The last refresh ('+asOf+') could not read its saved history.'};
   if(t.size_b==null)return{label:'NO DATA',why:'The last refresh ('+asOf+') could not read the market size.'};
-  const partial=[t.chg_30d_pct,t.vs_200d_pct,t.from_1y_high_pct,t.cycle_20,t.cycle_40].some(v=>v==null);
-  return{t,asOf,label:'',why:partial?'A dash means the saved history has a gap.':''};
+  const partial=[t.chg_7d_pct,t.chg_30d_pct,t.vs_200d_pct,t.from_1y_high_pct,t.cycle_20,t.cycle_40].some(v=>v==null);
+  return{t,asOf,label:'',why:partial?'A dash means the saved history has a gap.':t.chg_1d_pct==null?'The 1-day change needs a reading from about 24 hours before this one.':''};
 }
 function total3CycleText(){
   const t=readTotal3().t;
@@ -3815,6 +3808,7 @@ function drawTotal3(loading){
   const set=(id,v)=>{document.getElementById(id).textContent=v;};
   const pct=v=>v==null?'--':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
   set('t3-size',t.size_b==null?'--':t.size_b>=1000?'$'+(t.size_b/1000).toFixed(2)+'T':'$'+t.size_b.toFixed(0)+'B');
+  set('t3-short',t.size_b==null?'--':pct(t.chg_1d_pct)+' / '+pct(t.chg_7d_pct));
   set('t3-30d',pct(t.chg_30d_pct));
   set('t3-200d',pct(t.vs_200d_pct));
   set('t3-1y',pct(t.from_1y_high_pct));
@@ -4284,7 +4278,6 @@ const PREF_DEFAULTS = {
   showMA:     true,
   compact:    false,
   showRef:    true,
-  refresh:    60,
   signalDate: '2026-02-13',
   rightTranslation: false
 };
@@ -4322,12 +4315,6 @@ function applyPrefs() {
   l3grids.forEach(el => el.style.display = mcatPrefs.compact ? 'none' : '');
   const refCards = document.querySelectorAll('.tier-reference');
   refCards.forEach(el => el.style.display = mcatPrefs.showRef ? '' : 'none');
-  // Refresh interval
-  if(window._refreshTimer) clearInterval(window._refreshTimer);
-  if(mcatPrefs.refresh > 0) {
-    window._refreshTimer = setInterval(() => { if(typeof fetchAllLive === 'function') fetchAllLive(); },
-      mcatPrefs.refresh * 60 * 1000);
-  }
 }
 
 function prefChanged() { /* marks form dirty — save btn stays enabled */ }
@@ -4368,7 +4355,6 @@ function populatePrefsForm() {
   document.getElementById('pref-show-ma').checked     = mcatPrefs.showMA;
   document.getElementById('pref-compact').checked     = mcatPrefs.compact;
   document.getElementById('pref-show-ref').checked    = mcatPrefs.showRef;
-  document.getElementById('pref-refresh').value       = mcatPrefs.refresh;
   document.getElementById('pref-signal-date').value   = mcatPrefs.signalDate || '2026-02-13';
   document.getElementById('pref-right-trans').checked  = mcatPrefs.rightTranslation || false;
   document.getElementById('pref-right-trans-label').textContent = mcatPrefs.rightTranslation ? 'ON ✓' : 'OFF';
@@ -4388,7 +4374,6 @@ function savePreferences() {
   mcatPrefs.showMA    = document.getElementById('pref-show-ma').checked;
   mcatPrefs.compact   = document.getElementById('pref-compact').checked;
   mcatPrefs.showRef   = document.getElementById('pref-show-ref').checked;
-  mcatPrefs.refresh   = parseInt(document.getElementById('pref-refresh').value) || 0;
   mcatPrefs.signalDate = document.getElementById('pref-signal-date').value || '2026-02-13';
   mcatPrefs.rightTranslation = document.getElementById('pref-right-trans').checked;
   // Sync signal date to MQS_STATE
@@ -4640,6 +4625,23 @@ async function fetchOHLC(){
   _ohlcRunning = false;
 }
 
+// ── DATA AGE NOTICE, January 2027 (replaces the Auto-Refresh setting, whose timer never ran) ──
+// Two checks: when this tab last loaded coin prices, and when the refresh script last saved signals and macro.
+const DATA_AGE_NOTICE_HOURS=2;
+const SAVED_DATA_MAX_HOURS=36;   // the script runs twice a day; the longest normal gap seen is 29 hours
+let dataLoadedAt=null;
+function checkDataAge(){
+  const el=document.getElementById('age-notice'),lines=[];
+  const h=dataLoadedAt?(Date.now()-dataLoadedAt)/3600000:0;
+  if(h>=DATA_AGE_NOTICE_HOURS)lines.push('Data loaded '+(h<48?Math.floor(h)+' hours':Math.floor(h/24)+' days')+' ago. Press Refresh.');
+  // Only after a recent load: an old tab has not looked for anything newer.
+  const saved=pipelineData&&!lines.length?Date.parse(pipelineData.last_updated):NaN;
+  if(Date.now()-saved>SAVED_DATA_MAX_HOURS*3600000)lines.push('Signals and macro are from '+new Date(saved).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'. No newer refresh has been found.');
+  el.textContent=lines.join(' ');
+  el.style.display=lines.length?'block':'none';
+}
+setInterval(checkDataAge,300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDataAge();});
 async function refreshAll(silent=false){
   const ico=document.getElementById('refresh-ico');
   const dot=document.getElementById('status-dot');
@@ -4729,6 +4731,7 @@ async function refreshAll(silent=false){
   }
 
   renderAll();
+  if(updated>0)dataLoadedAt=Date.now();
 
   // ── Update MQS_STATE from live BTC data ──
   if (liveData['BTC'] && liveData['BTC'].ma200_pct != null) {
@@ -4759,6 +4762,7 @@ async function refreshAll(silent=false){
     if(wb){wb.style.display='flex';wb.querySelector('.dw-msg').textContent=errors+' asset(s) could not fetch live data ('+failedAssets.join(', ')+') and are showing seed values from Feb 21, 2026.';}
   }
   document.getElementById('footer-time').textContent='Last updated: '+now.toLocaleString();
+  checkDataAge();
   if(!silent)document.getElementById('loading-overlay').style.display='none';
   // Flash "MARKET CONDITIONS" label after overlay clears
   setTimeout(()=>{
@@ -5992,7 +5996,6 @@ window.addEventListener('load',async()=>{
   updateMqsDisplay();  // Wire MQS_STATE → all 5 display surfaces
   await refreshAll(false);
 });
-// Refresh interval now controlled by mcatPrefs.refresh — set in applyPrefs() on load
 
 // ── Context strip tooltip positioning ──
 function ctxTooltipInit() {
